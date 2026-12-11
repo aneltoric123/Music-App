@@ -8,13 +8,14 @@
 import SwiftUI
 import AVFoundation
 import SwiftData
-
+import Swift
 enum Route: Hashable {
     case song(Song)
     case queue
     case addQueuePlaylist([Song])
     case addSingleSong(Song)
 }
+
 struct ContentView: View {
     
     @EnvironmentObject var audioManager: AudioPlayerManager
@@ -22,77 +23,113 @@ struct ContentView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @State private var navPath = NavigationPath()
-
+    @State private var currentDay = Calendar.current.startOfDay(for: Date())
     var likedSongsPlaylist:Playlist { authManager.likedSongsPlaylist!
     }
     var likedSongs:[Song] {likedSongsPlaylist.songs}
-    @Query private var allSongs: [Song]
+    @Query var allSongs:[Song]
     var body: some View {
         NavigationStack(path: $navPath){
             
-                TabView {
-                    HomeView(navPath: $navPath).tabItem{
-                        Label("Home",systemImage: "house")
-                        
-                    }
-                    SearchView().tabItem{
-                        Label("Search",systemImage: "magnifyingglass")
-                    }
-                    LibraryView().tabItem{
-                        Label("Library",systemImage: "folder.fill")
-                    }
-                    SettingsView().tabItem{
-                        Label("Settings",systemImage: "gearshape.fill")
-                    }
-                }
-                .task{
-                    if allSongs.isEmpty {
-                        importData(context: context)
-                    }
-                    else{
-                        
-                        deleterepeatArtists()
-                    }
+            TabView {
+                HomeView(navPath: $navPath).tabItem{
+                    Label("Home",systemImage: "house")
                     
                 }
-                .navigationDestination(for: Route.self) { route in
-                    switch route {
-
-                    case .queue:
-                        QueueView(navPath: $navPath)
-
-                    case .song(let song):
-                        SongView(song: song, navPath: $navPath)
-
-                    case .addQueuePlaylist(let songs):
-                        AddSongsPlaylistView(songs: songs,navPath:$navPath)
-
-                    case .addSingleSong(let song):
-                        AddSongPlaylistView(song: song)
-                    }
+                SearchView().tabItem{
+                    Label("Search",systemImage: "magnifyingglass")
                 }
-              
-                .onChange(of: scenePhase) { _, phase in
-                    if phase != .active && audioManager.currentSong != nil { audioManager.saveNow() }
-                            }
-                .environmentObject(audioManager).environmentObject(authManager)
+                LibraryView().tabItem{
+                    Label("Library",systemImage: "folder.fill")
+                }
+                SettingsView().tabItem{
+                    Label("Settings",systemImage: "gearshape.fill")
+                }
+            }
+            .task{
+                if allSongs.isEmpty {
+                    importData(context: context)
+                    //allSongs = generateSongs()
+                }
+                else{
+                    
+                    deleterepeatArtists()
+                }
+                
+            }
+            .navigationDestination(for: Route.self) { route in
+                switch route {
+                    
+                case .queue:
+                    QueueView(navPath: $navPath)
+                    
+                case .song(let song):
+                    SongView(song: song, navPath: $navPath)
+                    
+                case .addQueuePlaylist(let songs):
+                    AddSongsPlaylistView(songs: songs,navPath:$navPath)
+                    
+                case .addSingleSong(let song):
+                    AddSongPlaylistView(song: song)
+                }
+            }.environmentObject(audioManager).environmentObject(authManager)
             
-               
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active && audioManager.currentSong != nil { audioManager.saveNow() }
+                if phase == .active{
+                    resetSkips()
+                }
+            }.onAppear{
+                resetSkips()
+            }
+            
+            
+            
         } .overlay(alignment: .bottom) {
             if audioManager.currentSong != nil && audioManager.isShowingMiniPlayer{
-                    MiniPlayerView(navPath:$navPath)
+                MiniPlayerView(navPath:$navPath)
                     .padding(.bottom,50)
                     .transition(.move(edge: .bottom))
-                }
+            }
             else if  audioManager.currentSong != nil && audioManager.isShowingMiniPlayerBottom{
                 MiniPlayerView(navPath:$navPath)
-                .transition(.move(edge: .bottom))
+                    .transition(.move(edge: .bottom))
             }
-            }
-        
-        
+        }
     }
-
+    func resetSkips(){
+        let today = Calendar.current.startOfDay(for: Date())
+        if today != currentDay{
+            currentDay = today
+            audioManager.skips = 0
+        }
+    }
+    /*func generateSongs() -> [Song] {
+        let plan = authManager.currentUser!.plan
+        var songs:[Song] = []
+        let genres:[String] = ["Balkan","Rap","Pop"]
+        var limit:Int
+        if(plan == "Tier 3"){
+            return (try? context.fetch(FetchDescriptor<Song>())) ?? []
+        }
+        switch(plan){
+        case "Tier 1": limit = 2000
+        case "Tier 2": limit = 3000
+        default:
+            limit = 1000
+        }
+        for genre in genres {
+            var descriptor = FetchDescriptor<Song>(
+                predicate: #Predicate<Song> {$0.genre!.name == genre}
+            )
+            descriptor.fetchLimit = limit
+            songs += (try? context.fetch(descriptor)) ?? []
+        }
+        
+        return songs
+    }*/
+    
+    
 
     func clearDatabase() {
         let container = try! ModelContainer(for: Song.self, Artist.self)
@@ -144,7 +181,8 @@ struct ContentView: View {
     }
 
 
-    }
+}
+
     
     
 

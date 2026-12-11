@@ -121,6 +121,31 @@ struct SettingsView:View{
             .cornerRadius(30)
             .padding(.horizontal)
             .buttonStyle(.plain)
+            
+            NavigationLink(destination: SubscriptionsView()){
+                
+                     HStack(spacing: 8) {
+                         Text("Subscriptions").font(.headline).foregroundColor(.white)
+                     }
+                     .foregroundStyle(.white)
+                     .padding()
+                     .frame(maxWidth: .infinity)
+                     .background(.white.opacity(0.08))
+                     .clipShape(RoundedRectangle(cornerRadius: 18))
+                     .shadow(color: .green.opacity(0.4), radius: 10)
+                 
+                 
+                 .background(
+                     LinearGradient(
+                         colors: [.green, .mint],
+                         startPoint: .leading,
+                         endPoint: .trailing
+                     )
+                 )
+                 .cornerRadius(30)
+                 .padding(.horizontal)
+                 .buttonStyle(.plain)
+            }
                 
             
             HStack{
@@ -179,5 +204,147 @@ struct SettingsView:View{
     }
     @MainActor func showImportCover(){
         showingImporterCover = true
+    }
+}
+
+struct SubscriptionsView:View {
+    @State private var showInfoTier:Bool = false
+    @EnvironmentObject var authManager:AuthManager
+    @EnvironmentObject var audioManager:AudioPlayerManager
+    private var currentPlan: String {
+       authManager.currentUser?.plan ?? "free"
+       
+    }
+    private func setPlan(_ plan:String){
+        authManager.currentUser?.plan = plan
+    }
+
+    
+    var body: some View {
+        ZStack{
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        .black,
+                        Color(red: 0.08, green: 0.05, blue: 0.15),
+                        Color(red: 0.02, green: 0.02, blue: 0.05)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
+                
+                Circle()
+                    .fill(.purple.opacity(0.25))
+                    .frame(width: 300)
+                    .blur(radius: 100)
+                    .offset(x: -120, y: -250)
+                
+                Circle()
+                    .fill(.cyan.opacity(0.18))
+                    .frame(width: 250)
+                    .blur(radius: 100)
+                    .offset(x: 140, y: 250)
+            }
+            VStack(spacing:10){
+                
+                Text("Subscription Plan").font(.title).fontWeight(.bold).padding()
+                if(currentPlan == "Free"){
+                    Text("Your are currently on the \(currentPlan) plan").font(.title2).fontWeight(.bold)
+                }
+                else{
+                    Text("Your current tier is \(currentPlan)").font(.title2).padding()
+                }
+                tierView("Tier 1")
+                tierView("Tier 2")
+                tierView("Tier 3")
+                
+                
+                if(currentPlan != "Free"){
+                    Button("Cancel plan"){
+                        setPlan("Free")
+                    }
+                }
+                Spacer()
+            }
+        }.onAppear{
+            audioManager.isShowingMiniPlayerBottom = true
+            audioManager.isShowingMiniPlayer = false
+        }
+        
+        
+    }
+    private func tierView(_ tier: String) -> some View{
+        HStack{
+            Button{
+                showInfoTier = true
+                InfoPopupView(tier: tier)
+            }
+            label:{
+                Image(systemName: "info.circle").resizable().scaledToFit().frame(width: 20, height: 20).padding(.leading,10)
+        }
+            Text("\(tier) plan").font(.title2).padding(.vertical,5)
+            
+            Spacer()
+            
+            Button
+            {
+                setPlan(tier)
+            }
+            label:
+            {
+                Text(currentPlan != tier ? "Switch to \(tier)": "Your plan").frame(height:40).frame(width: 150).padding(5)
+                
+                    .font(.title3).background(
+                        Group {
+                            if currentPlan == tier{
+                                LinearGradient(colors: [.green,.mint], startPoint: .leading, endPoint: .trailing)
+                            }
+                            else{
+                                Color.clear
+                            }
+                        }
+                    ).foregroundColor(currentPlan == tier  ? .white : .primary).cornerRadius(20).overlay(
+                        RoundedRectangle(cornerRadius: 20).stroke(currentPlan == tier ? .green : .gray, lineWidth:2)
+                    )
+            }
+        }.buttonStyle(.plain).padding(5)
+    }
+    
+    
+}
+struct InfoPopupView:View {
+    var tier:String
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        VStack{
+            HStack{
+                Text("\(tier) info").font(.title).fontWeight(.bold)
+                Spacer()
+                Button{
+                    dismiss()
+                }label:
+                {
+                    Image(systemName: "xmark.circle.fill").foregroundColor(.secondary)
+                }
+            }
+            
+            if(tier == "Free"){
+                Text("With a \(tier) subscription you have 20 skips a day and 1000 diffrenet songs from each genre you can listen to anytime with a network connection.If you want to unlock unlimited skips and more songs look at other plans :)").font(.title2)
+            }
+            else if (tier == "Tier 1"){
+                Text("With a \(tier) subscription you have unlimited skips 2000 single songs from each genre and  you can listen to anytime without an network connection.You can have all of this for the cheap price of: 1.99$/m").font(.title2)
+                
+            }
+            else if (tier == "Tier 2"){
+                Text("With a \(tier) subscription you have unlimited skips and 3000 songs from each genre and  you can listen to anytime without an network connection.You can have all of this for the cheap price of: 2.99$/m").font(.title2)
+            }
+            else if (tier == "Tier 3"){
+                Text("With a \(tier) subscription you have unlimited skips and unlimited diffrenet songs from each genre you can listen to anytime with a network connection.You can have all of this for the cheap price of: 4.99$/m or you can have a one time yearly of 30$").font(.title2)
+            }
+        
+          
+        }
+        
     }
 }

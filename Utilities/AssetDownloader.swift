@@ -10,10 +10,7 @@ import SwiftData
 import Foundation
 import UIKit
 
-// Helper to resolve the actual file URL for a song's cover
 func resolveCoverURL(for song: Song) -> URL? {
-    // Assuming your naming convention is "Artist - Title.jpg"
-    // matching the displayName logic but with .jpg extension
     let components = song.title.components(separatedBy: " - ")
     guard components.count >= 2 else { return nil }
     
@@ -25,7 +22,6 @@ func resolveCoverURL(for song: Song) -> URL? {
 }
 
 extension UIImage {
-    // Safe downsampling loader for file URLs
     static func downsampledImage(at url: URL, to pointSize: CGFloat, scale: CGFloat) -> UIImage? {
         let maxDimension = pointSize * scale
         let options: [CFString: Any] = [
@@ -51,7 +47,7 @@ actor ImageCache {
         let key = "\(url.absoluteString)-\(Int(maxPixelSize))"
         if let cached = cache[key] { return cached }
 
-        // Decode off the main actor (we're already in an actor context)
+       
         guard let img = UIImage.downsampledImage(at: url, to: maxPixelSize, scale: UIScreen.main.scale) else { return nil }
         cache[key] = img
         return img

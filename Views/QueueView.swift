@@ -4,6 +4,7 @@ import Foundation
 
 struct QueueView: View {
     @EnvironmentObject var audioManager: AudioPlayerManager
+    @EnvironmentObject var authManager:AuthManager
     @Binding var navPath: NavigationPath
     @Environment(\.dismiss) private var dismiss
     @State private var startAnimation: Bool = false
@@ -45,30 +46,29 @@ struct QueueView: View {
                 .offset(x: 140, y: 250)
             
             VStack(spacing: 0) {
-               
+                if isEditMode {
                 HStack {
-                    Spacer()
-                    
-                    
-                    if isEditMode {
-                        
-                        Button{
-                            selectedIndices = []
-                            isEditMode = false
-                        }
-                        label: {
-                            Image(systemName:"arrow.uturn.left").tint(.green).padding().frame(width: 50, height: 50)
-                        }
-                        Button {
-                            deleteSelectedSongs()
-                        } label: {
-                            Image(systemName: "trash.fill")
-                                .tint(.red)
-                                .padding()
-                                .frame(width: 50, height: 50)
-                        }
-                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                Spacer()
+                    Button{
+                        selectedIndices = []
+                        isEditMode = false
                     }
+                    label: {
+                        Image(systemName:"arrow.uturn.left").tint(.green).padding().frame(width: 50, height: 50)
+                    }
+                    Button {
+                        deleteSelectedSongs()
+                    } label: {
+                        Image(systemName: "trash.fill")
+                            .tint(.red)
+                            .padding()
+                            .frame(width: 50, height: 50)
+                    }
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                }
+            }
+               
+                ScrollView{
                     
                     Menu {
                         Button {
@@ -110,20 +110,25 @@ struct QueueView: View {
                         label:{
                             Label("Stop Queue",systemImage:"xmark")
                         }
+                        Button{
+                            audioManager.configurePlaylist(song:audioManager.currentSong ?? audioManager.playlist[0], playlist: [audioManager.currentSong] as! [Song], playlistName: "", artist: nil, isOnlySong: true, songIndex: 0, shuffle: false, preserveIndex: false)
+                        }
+                        label:{
+                            Label("Generate New Queue",systemImage:"text.pad.header.badge.plus")
+                        }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .font(.title3)
                             .foregroundColor(.secondary)
                     }
                     .compositingGroup()
-                }
-                .padding(.horizontal)
-                .padding(.top, 10)
+                
+               
                 
                 
+    
                 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .center, spacing: 20) {
                         
                         
                         if let current = audioManager.currentSong {
@@ -131,10 +136,6 @@ struct QueueView: View {
                                 navPath.append(Route.song(current))
                             } label: {
                                 VStack(spacing: 10) {
-                                    Text("Now Playing")
-                                        .font(.caption)
-                                        .foregroundColor(.white.opacity(0.7))
-                                    
                                     SongCoverViewQueueMain(song: current)
                                 }
                                 .padding(.horizontal)
@@ -231,8 +232,8 @@ struct QueueView: View {
                             audioManager.playNext()
                         } label: {
                             Image(systemName: "forward.fill")
-                                .tint(audioManager.currentIndex + 1 != audioManager.playlist.count ? .white : .gray)
-                                .disabled(audioManager.currentIndex + 1 == audioManager.playlist.count)
+                                .tint(audioManager.currentIndex + 1 != audioManager.playlist.count && !(authManager.currentUser?.plan == "Free" && audioManager.skips > 20) ? .white : .gray)
+                                .disabled(audioManager.currentIndex + 1 == audioManager.playlist.count || (authManager.currentUser?.plan == "Free" && audioManager.skips > 20))
                         }
                         
                         Spacer()
@@ -326,15 +327,15 @@ struct SongCoverViewQueueMain: View {
     }
     
     var body: some View {
-        VStack(spacing: 10) {
-            AsyncCover (song:song ,size:120)
+        VStack(alignment: .center,spacing: 10) {
+            AsyncCover (song:song ,size:160)
             
             VStack(spacing: 4) {
                 Text(parsedComponents[0])
                     .font(.subheadline)
                     .bold()
                     .foregroundColor(.white)
-                    .frame(width: 200)
+                    .frame(width: 300)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 

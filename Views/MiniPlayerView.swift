@@ -15,7 +15,6 @@ struct MiniPlayerView: View {
     @Environment(\.modelContext) private var context
     @State private var queueAnimation: Bool = false
     @Binding var navPath: NavigationPath
-    
     var likedSongsPlaylist: Playlist { authManager.likedSongsPlaylist! }
     var likedSongs: [Song] { likedSongsPlaylist.songs }
     
@@ -34,7 +33,7 @@ struct MiniPlayerView: View {
                         }
                     } label: {
                         HStack(spacing: 12) {
-                            // Album Cover
+                            
                             ZStack {
                                 Circle()
                                     .fill(Color.purple.opacity(0.3))
@@ -108,13 +107,17 @@ struct MiniPlayerView: View {
                         
                         Button(action: {
                             audioPlayer.playNext()
+                            audioPlayer.skips += 1
+            
+                            if(authManager.currentUser?.plan == "Free"){
+                            }
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         }) {
                             Image(systemName: "forward.fill")
                                 .font(.system(size: 14))
-                                .foregroundColor(audioPlayer.currentIndex + 1 != audioPlayer.playlist.count ? .white : .gray.opacity(0.5))
+                                .foregroundColor(audioPlayer.currentIndex + 1 != audioPlayer.playlist.count && !(authManager.currentUser?.plan == "Free" && audioPlayer.skips > 20) ? .white : .gray.opacity(0.5))
                         }
-                        .disabled(audioPlayer.currentIndex + 1 == audioPlayer.playlist.count)
+                        .disabled(audioPlayer.currentIndex + 1 == audioPlayer.playlist.count || (authManager.currentUser?.plan == "Free" && audioPlayer.skips > 20))
                         Button{
                             if(audioPlayer.isPlaying){
                                 audioPlayer.togglePlayPause()

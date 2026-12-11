@@ -14,6 +14,7 @@ final class User{
     @Attribute(.unique) var id: UUID
     @Attribute var username: String
     @Attribute var password: String
+    @Attribute var plan:String = "Free"
     @Attribute var salt: String
     @Relationship var blockedSongs: [Song] = []
     @Relationship var blockedArtists: [Artist] = []

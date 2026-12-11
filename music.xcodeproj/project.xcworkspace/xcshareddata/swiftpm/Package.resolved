@@ -1,6 +1,15 @@
 {
-  "originHash" : "60120e6a20737d15a7986155391ca0379d0675e57648bf5ac90af7368767327f",
+  "originHash" : "5cb0525823673de3cf218ae3cf518d2939505a2074cb2c4ab01f5165f622a6d7",
   "pins" : [
+    {
+      "identity" : "identity-ios-mediapipe",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/stripe/identity-ios-mediapipe",
+      "state" : {
+        "revision" : "66147f847d308460cb4827fc1f05fa99fc201836",
+        "version" : "1.0.0"
+      }
+    },
     {
       "identity" : "postgres-nio",
       "kind" : "remoteSourceControl",
@@ -8,6 +17,15 @@
       "state" : {
         "revision" : "7fa45c5a1f6e79338a26e18121210a87389f7a67",
         "version" : "1.31.0"
+      }
+    },
+    {
+      "identity" : "stripe-ios-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/stripe/stripe-ios-spm",
+      "state" : {
+        "revision" : "99c3712681ea9710df768b627ff44c0bd5390f6a",
+        "version" : "27.0.0"
       }
     },
     {

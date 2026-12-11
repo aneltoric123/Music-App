@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 100;
 	objects = {
 
 /* Begin PBXContainerItemProxy section */
@@ -117,24 +117,18 @@
 /* Begin PBXFrameworksBuildPhase section */
 		1F5081CF2F4B8BC000D5F691 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		1F5081DE2F4B8BC200D5F691 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		1F5081E82F4B8BC200D5F691 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -178,6 +172,17 @@
 			buildRules = (
 			);
 			dependencies = (
+				1F9AA1CE30C1792A00C81AE1 /* PBXTargetDependency */,
+				1F9AA1D030C1792A00C81AE1 /* PBXTargetDependency */,
+				1F9AA1D230C1792A00C81AE1 /* PBXTargetDependency */,
+				1F9AA1D430C1792A00C81AE1 /* PBXTargetDependency */,
+				1F9AA1D630C1792A00C81AE1 /* PBXTargetDependency */,
+				1F9AA1D830C1792A00C81AE1 /* PBXTargetDependency */,
+				1F9AA1DA30C1792A00C81AE1 /* PBXTargetDependency */,
+				1F9AA1DC30C1792A00C81AE1 /* PBXTargetDependency */,
+				1F9AA1DE30C1792A00C81AE1 /* PBXTargetDependency */,
+				1F9AA1E030C1792A00C81AE1 /* PBXTargetDependency */,
+				1F9AA1E230C1792A00C81AE1 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				1F0EE4AD2F50848600C13BA7 /* Data */,
@@ -188,8 +193,6 @@
 				1FEA48662F4F8FEB0099DBAF /* Models */,
 			);
 			name = music;
-			packageProductDependencies = (
-			);
 			productName = music;
 			productReference = 1F5081D22F4B8BC000D5F691 /* music.app */;
 			productType = "com.apple.product-type.application";
@@ -211,8 +214,6 @@
 				1F5081E42F4B8BC200D5F691 /* musicTests */,
 			);
 			name = musicTests;
-			packageProductDependencies = (
-			);
 			productName = musicTests;
 			productReference = 1F5081E12F4B8BC200D5F691 /* musicTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -234,8 +235,6 @@
 				1F5081EE2F4B8BC200D5F691 /* musicUITests */,
 			);
 			name = musicUITests;
-			packageProductDependencies = (
-			);
 			productName = musicUITests;
 			productReference = 1F5081EB2F4B8BC200D5F691 /* musicUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
@@ -274,6 +273,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				1F9632592F506DDA006DF16E /* XCRemoteSwiftPackageReference "postgres-nio" */,
+				1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1F5081D32F4B8BC000D5F691 /* Products */;
@@ -290,48 +290,36 @@
 /* Begin PBXResourcesBuildPhase section */
 		1F03FE2030261DAF002D3F24 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		1F5081DF2F4B8BC200D5F691 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		1F5081E92F4B8BC200D5F691 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		1F5081CE2F4B8BC000D5F691 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		1F5081DD2F4B8BC200D5F691 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 		1F5081E72F4B8BC200D5F691 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
 			files = (
 			);
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -346,10 +334,54 @@
 			target = 1F5081D12F4B8BC000D5F691 /* music */;
 			targetProxy = 1F5081EC2F4B8BC200D5F691 /* PBXContainerItemProxy */;
 		};
+		1F9AA1CE30C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1CD30C1792A00C81AE1 /* Stripe */;
+		};
+		1F9AA1D030C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1CF30C1792A00C81AE1 /* StripeApplePay */;
+		};
+		1F9AA1D230C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1D130C1792A00C81AE1 /* StripeCardScan */;
+		};
+		1F9AA1D430C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1D330C1792A00C81AE1 /* StripeConnect */;
+		};
+		1F9AA1D630C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1D530C1792A00C81AE1 /* StripeFinancialConnections */;
+		};
+		1F9AA1D830C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1D730C1792A00C81AE1 /* StripeFinancialConnectionsLite */;
+		};
+		1F9AA1DA30C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1D930C1792A00C81AE1 /* StripeIdentity */;
+		};
+		1F9AA1DC30C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1DB30C1792A00C81AE1 /* StripeIssuing */;
+		};
+		1F9AA1DE30C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1DD30C1792A00C81AE1 /* StripePaymentSheet */;
+		};
+		1F9AA1E030C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1DF30C1792A00C81AE1 /* StripePayments */;
+		};
+		1F9AA1E230C1792A00C81AE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1F9AA1E130C1792A00C81AE1 /* StripePaymentsUI */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		1F5081F32F4B8BC200D5F691 /* Debug */ = {
+		1F5081F32F4B8BC200D5F691 /* Debug configuration for PBXProject "music" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -413,7 +445,7 @@
 			};
 			name = Debug;
 		};
-		1F5081F42F4B8BC200D5F691 /* Release */ = {
+		1F5081F42F4B8BC200D5F691 /* Release configuration for PBXProject "music" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -470,7 +502,7 @@
 			};
 			name = Release;
 		};
-		1F5081F62F4B8BC200D5F691 /* Debug */ = {
+		1F5081F62F4B8BC200D5F691 /* Debug configuration for PBXNativeTarget "music" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -506,7 +538,7 @@
 			};
 			name = Debug;
 		};
-		1F5081F72F4B8BC200D5F691 /* Release */ = {
+		1F5081F72F4B8BC200D5F691 /* Release configuration for PBXNativeTarget "music" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -542,7 +574,7 @@
 			};
 			name = Release;
 		};
-		1F5081F92F4B8BC200D5F691 /* Debug */ = {
+		1F5081F92F4B8BC200D5F691 /* Debug configuration for PBXNativeTarget "musicTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -564,7 +596,7 @@
 			};
 			name = Debug;
 		};
-		1F5081FA2F4B8BC200D5F691 /* Release */ = {
+		1F5081FA2F4B8BC200D5F691 /* Release configuration for PBXNativeTarget "musicTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -586,7 +618,7 @@
 			};
 			name = Release;
 		};
-		1F5081FC2F4B8BC200D5F691 /* Debug */ = {
+		1F5081FC2F4B8BC200D5F691 /* Debug configuration for PBXNativeTarget "musicUITests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -606,7 +638,7 @@
 			};
 			name = Debug;
 		};
-		1F5081FD2F4B8BC200D5F691 /* Release */ = {
+		1F5081FD2F4B8BC200D5F691 /* Release configuration for PBXNativeTarget "musicUITests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -632,37 +664,33 @@
 		1F5081CD2F4B8BC000D5F691 /* Build configuration list for PBXProject "music" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				1F5081F32F4B8BC200D5F691 /* Debug */,
-				1F5081F42F4B8BC200D5F691 /* Release */,
+				1F5081F32F4B8BC200D5F691 /* Debug configuration for PBXProject "music" */,
+				1F5081F42F4B8BC200D5F691 /* Release configuration for PBXProject "music" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		1F5081F52F4B8BC200D5F691 /* Build configuration list for PBXNativeTarget "music" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				1F5081F62F4B8BC200D5F691 /* Debug */,
-				1F5081F72F4B8BC200D5F691 /* Release */,
+				1F5081F62F4B8BC200D5F691 /* Debug configuration for PBXNativeTarget "music" */,
+				1F5081F72F4B8BC200D5F691 /* Release configuration for PBXNativeTarget "music" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		1F5081F82F4B8BC200D5F691 /* Build configuration list for PBXNativeTarget "musicTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				1F5081F92F4B8BC200D5F691 /* Debug */,
-				1F5081FA2F4B8BC200D5F691 /* Release */,
+				1F5081F92F4B8BC200D5F691 /* Debug configuration for PBXNativeTarget "musicTests" */,
+				1F5081FA2F4B8BC200D5F691 /* Release configuration for PBXNativeTarget "musicTests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		1F5081FB2F4B8BC200D5F691 /* Build configuration list for PBXNativeTarget "musicUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				1F5081FC2F4B8BC200D5F691 /* Debug */,
-				1F5081FD2F4B8BC200D5F691 /* Release */,
+				1F5081FC2F4B8BC200D5F691 /* Debug configuration for PBXNativeTarget "musicUITests" */,
+				1F5081FD2F4B8BC200D5F691 /* Release configuration for PBXNativeTarget "musicUITests" */,
 			);
-			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
@@ -676,7 +704,76 @@
 				minimumVersion = 1.31.0;
 			};
 		};
+		1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stripe/stripe-ios-spm";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 27.0.0;
+			};
+			traits = (
+				Identity,
+			);
+		};
 /* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1F9AA1CD30C1792A00C81AE1 /* Stripe */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = Stripe;
+		};
+		1F9AA1CF30C1792A00C81AE1 /* StripeApplePay */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripeApplePay;
+		};
+		1F9AA1D130C1792A00C81AE1 /* StripeCardScan */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripeCardScan;
+		};
+		1F9AA1D330C1792A00C81AE1 /* StripeConnect */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripeConnect;
+		};
+		1F9AA1D530C1792A00C81AE1 /* StripeFinancialConnections */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripeFinancialConnections;
+		};
+		1F9AA1D730C1792A00C81AE1 /* StripeFinancialConnectionsLite */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripeFinancialConnectionsLite;
+		};
+		1F9AA1D930C1792A00C81AE1 /* StripeIdentity */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripeIdentity;
+		};
+		1F9AA1DB30C1792A00C81AE1 /* StripeIssuing */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripeIssuing;
+		};
+		1F9AA1DD30C1792A00C81AE1 /* StripePaymentSheet */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripePaymentSheet;
+		};
+		1F9AA1DF30C1792A00C81AE1 /* StripePayments */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripePayments;
+		};
+		1F9AA1E130C1792A00C81AE1 /* StripePaymentsUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripePaymentsUI;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 1F5081CA2F4B8BC000D5F691 /* Project object */;
 }

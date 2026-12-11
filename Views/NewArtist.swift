@@ -82,7 +82,8 @@ struct NewArtist: View {
                     contentSection
                         .padding(.horizontal, 20)
                         .padding(.top, ArtistTheme.sectionGap)
-                        .padding(.bottom, audioManager.currentSong != nil ? 110 : 20)
+                        .padding(.bottom, audioManager.currentSong != nil ? 120 : 0)
+                       
                 }
             }
         }
@@ -106,8 +107,6 @@ struct NewArtist: View {
             }
         }
     }
-
-    // ── Background ──────────────────────────────────────
     private var backgroundGradient: some View {
         LinearGradient(
             colors: [ArtistTheme.bgTop, ArtistTheme.bgMid, ArtistTheme.bgBottom],
@@ -121,7 +120,7 @@ struct NewArtist: View {
         HStack(alignment: .center, spacing: 20) {
             
             if featuredSong != nil{
-                AsyncCover(song:featuredSong!,size:52)
+                AsyncCover(song:featuredSong!,size:104)
                     .opacity(appeared ? 1 : 0)
                     .offset(y: appeared ? 0 : 20)
             }
@@ -446,7 +445,7 @@ private struct SongCard: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            // Thumbnail
+            
             AsyncCover(song:song,size:52)
 
             VStack(alignment: .leading, spacing: 3) {
@@ -550,7 +549,7 @@ private struct AlbumTile: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Artwork placeholder or image
+            
             ZStack {
                 RoundedRectangle(cornerRadius: 12)
                     .fill(
@@ -560,9 +559,9 @@ private struct AlbumTile: View {
                             endPoint: .bottomTrailing
                         )
                     )
-                    .frame(width: 140, height: 140)
+                    .frame(width: 170, height: 170)
                 if entry.songs.first != nil{
-                    AsyncCover (song:firstSongs ,size:140)
+                    AsyncCover (song:firstSongs ,size:170)
                 }
                 else {
                     Image(systemName: "opticaldisc.fill")
@@ -575,11 +574,11 @@ private struct AlbumTile: View {
             Text(entry.name)
                 .font(.footnote.weight(.semibold))
                 .foregroundColor(.white)
-                .lineLimit(2)
+                .lineLimit(1)
                 .multilineTextAlignment(.leading)
-                .frame(width: 140, alignment: .leading)
+                .frame(width: 170, alignment: .leading)
         }
-        .frame(width: 140)
+        .frame(width: 170)
     }
 }
 
@@ -618,7 +617,7 @@ private struct AlbumTileFull: View {
                 Text(entry.name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.white)
-                    .lineLimit(2)
+                    .lineLimit(1)
 
                 if !album.artists.isEmpty {
                     Text(album.artists.map { $0.name }.joined(separator: ", "))

@@ -240,9 +240,9 @@ struct SongViewPlaying:View {
                     }) {
                         Image(systemName: "forward.fill")
                             .font(.system(size: 20))
-                            .foregroundColor(audioManager.currentIndex + 1 != audioManager.playlist.count ? .white : .gray.opacity(0.5))
+                            .foregroundColor(audioManager.currentIndex + 1 != audioManager.playlist.count && !(authManager.currentUser?.plan == "Free" && audioManager.skips > 20) ? .white : .gray.opacity(0.5))
                     }
-                    .disabled(audioManager.currentIndex + 1 == audioManager.playlist.count)
+                    .disabled(audioManager.currentIndex + 1 == audioManager.playlist.count || (authManager.currentUser?.plan == "Free" && audioManager.skips > 20))
                     HStack{
                         
                         NavigationLink(destination: QueueView(navPath: $navPath)) {

@@ -171,6 +171,13 @@ struct SearchView: View {
                                     NavigationLink(destination: NewArtist(artist: artist)
                                         .onAppear {
                                             performSearchArtist(artist: artist)
+                                        }.onTapGesture{
+                                            isFocused = false
+                                            isSearching = false
+                                            searchTask?.cancel()
+                                            
+                                
+                                            searchTask = nil
                                         }
                                     ) {
                                         ArtistSearchView(artist: artist)
@@ -188,6 +195,7 @@ struct SearchView: View {
                                         .onAppear {
                                             performSearchAlbum(album:album)
                                         }.onTapGesture{
+                                          
                                             isFocused = false
                                             isSearching = false
                                             searchTask?.cancel()
@@ -224,7 +232,6 @@ struct SearchView: View {
                                 ForEach(searchResultsSongAlbum) { song in
                                     Button {
                                         audioPlayer.playSong(song, from: audioPlayer.playlist,isOnlySong: true)
-
                                         isFocused = false
                                         isSearching = false
                                         searchTask?.cancel()
@@ -255,7 +262,7 @@ struct SearchView: View {
                                 else{
                                     Text("\(searchResultsSong.count + searchResultsArtist.count + searchResultsSongAlbum.count + searchResultsAlbum.count) Results for \(searchText)")
                                 }
-                            }.padding(.bottom,audioPlayer.currentSong != nil ? 100 : 10)
+                            }.padding(.bottom,audioPlayer.currentSong != nil && !isSearching && !isFocused ? 100 : 5)
                         }.scrollIndicators(.hidden)
                         
                     } else {
@@ -273,8 +280,7 @@ struct SearchView: View {
                                                     searchText = s.text
                                                     updateSearchResults()
                                                     isSearching = true
-                                                    audioPlayer.isShowingMiniPlayerBottom = true
-                                                    audioPlayer.isShowingMiniPlayer = false
+                                                   
                                                     performSearch()
                                                 } label: {
                                                     HStack {
@@ -290,6 +296,13 @@ struct SearchView: View {
                                                 NavigationLink(destination: NewArtist(artist:s.artist)
                                                     .onAppear {
                                                         performSearchArtist(artist: s.artist)
+                                                    }.onTapGesture{
+                                                        isFocused = false
+                                                        isSearching = false
+                                                        searchTask?.cancel()
+                                                    
+                                            
+                                                        searchTask = nil
                                                     }
                                                 ) {
                                                     ArtistSearchView(artist: s.artist)
@@ -300,6 +313,13 @@ struct SearchView: View {
                                                 NavigationLink(destination: AlbumView(album:a.album, isSearch: true)
                                                     .onAppear {
                                                         performSearchAlbum(album: a.album)
+                                                    }.onTapGesture{
+                                                        isFocused = false
+                                                        isSearching = false
+                                                        
+                                                        searchTask?.cancel()
+                                            
+                                                        searchTask = nil
                                                     }
                                                 ) {
                                                     AlbumSearchView(album: a.album)
@@ -335,7 +355,7 @@ struct SearchView: View {
                                             .buttonStyle(BorderlessButtonStyle()).padding(.bottom,10).padding(.trailing)
                                         }
                                     }
-                                }.padding(.bottom,audioPlayer.currentSong != nil ? 100 : 10)
+                                }.padding(.bottom,audioPlayer.currentSong != nil && !isSearching && !isFocused ? 100 : 5)
                                 
                                 
                            
@@ -478,12 +498,12 @@ struct SearchView: View {
             var seen = Set<Int>()
 
             
-            searchResultsArtist = Array(matchedArtists.prefix(10))
-            searchResultsAlbum = Array(matchedAlbums.prefix(20))
-            searchResultsSong = Array((titleSongs.prefix(30) + artistSongMatches.prefix(20)).filter { song in
+            searchResultsArtist = Array(matchedArtists.prefix(30))
+            searchResultsAlbum = Array(matchedAlbums.prefix(60))
+            searchResultsSong = Array((titleSongs.prefix(180) + artistSongMatches.prefix(60)).filter { song in
                 seen.insert(song.id_song).inserted
             })
-            searchResultsSongAlbum = Array(albumSongs.prefix(30))
+            searchResultsSongAlbum = Array(albumSongs.prefix(50))
 
         } catch {
             print("Search failed:", error)

@@ -13,6 +13,7 @@ class AudioPlayerManager: ObservableObject {
         var showMiniPlayer:Bool
         var showingMiniPlayerBottom:Bool
         var currentTime:TimeInterval
+        var skips:Int
     }
     @Published var currentSong: Song?
     @Published var isPlaying = false
@@ -20,6 +21,7 @@ class AudioPlayerManager: ObservableObject {
     @Published var isShowingMiniPlayer = true
     @Published var isShowingMiniPlayerBottom = false
     @Published var totalDuration: TimeInterval = 0
+    @Published var skips:Int = 0
     weak var authManager: AuthManager?
     var nowPlayingInfo: [String: Any] = [:]
     private var player: AVPlayer?
@@ -27,6 +29,7 @@ class AudioPlayerManager: ObservableObject {
     private var endObserver: NSObjectProtocol?
     var isStored:Bool = false
     var context: ModelContext
+    
     var parsedComponents: [Substring] {
         guard let song = currentSong else { return [] }
         return song.title.split(separator: " - ")
@@ -52,9 +55,7 @@ class AudioPlayerManager: ObservableObject {
     }
     private func snapShot() -> QueueSnapshot{
         
-            QueueSnapshot(currentSong: currentSong!.id_song, playlist: playlist.map(\.id_song), playlistTitle: playlistTitle, currentIndex: currentIndex, showMiniPlayer: isShowingMiniPlayer, showingMiniPlayerBottom: isShowingMiniPlayerBottom, currentTime: currentTime)
-        
-        
+        QueueSnapshot(currentSong: currentSong!.id_song, playlist: playlist.map(\.id_song), playlistTitle: playlistTitle, currentIndex: currentIndex, showMiniPlayer: isShowingMiniPlayer, showingMiniPlayerBottom: isShowingMiniPlayerBottom, currentTime: currentTime,skips:skips)
         
     }
     func saveNow(){
@@ -77,6 +78,8 @@ class AudioPlayerManager: ObservableObject {
             
         }
     }
+    
+    
     func restoreQueueIfNeeded() {
         
         guard currentSong == nil,
@@ -98,6 +101,7 @@ class AudioPlayerManager: ObservableObject {
         playlist = ordered
         playlistTitle = snap.playlistTitle
         currentIndex = snap.currentIndex
+        skips = snap.skips
         
         isShowingMiniPlayer = snap.showMiniPlayer
         isShowingMiniPlayerBottom = snap.showingMiniPlayerBottom
@@ -158,7 +162,7 @@ class AudioPlayerManager: ObservableObject {
               let player = player else { return }
         
         nowPlayingInfo[MPMediaItemPropertyTitle] = displayName.split(separator: " - ")[0]
-        nowPlayingInfo[MPMediaItemPropertyArtist] = formatArtists(song.artists)
+        nowPlayingInfo[MPMediaItemPropertyArtist] = displayName.split(separator: " - ")[1]
         Task { @MainActor [weak self] in
                 guard let url = CoverFileManager.url(for: song),
                       FileManager.default.fileExists(atPath: url.path) else { return }
@@ -185,7 +189,8 @@ class AudioPlayerManager: ObservableObject {
     
     func setupRemoteControls() {
         let commandCenter = MPRemoteCommandCenter.shared()
-
+        commandCenter.nextTrackCommand.removeTarget(nil)
+        commandCenter.previousTrackCommand.removeTarget(nil)
         commandCenter.playCommand.addTarget { [weak self] _ in
             guard let self else { return .commandFailed }
             self.player?.play()
@@ -194,7 +199,7 @@ class AudioPlayerManager: ObservableObject {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = self.nowPlayingInfo
             return .success
         }
-
+        
         commandCenter.pauseCommand.addTarget { [weak self] _ in
             guard let self else { return .commandFailed }
             self.player?.pause()
@@ -203,12 +208,12 @@ class AudioPlayerManager: ObservableObject {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = self.nowPlayingInfo
             return .success
         }
-
+        
         commandCenter.nextTrackCommand.addTarget { [weak self] _ in
-                self?.playNext()
-                return .success
-            
-        }
+            self?.playNext()
+            self?.skips += 1
+            return .success
+    }
 
         commandCenter.previousTrackCommand.addTarget { [weak self] _ in
                 self?.playPrevious()
@@ -229,7 +234,7 @@ class AudioPlayerManager: ObservableObject {
     }
     
     
-     private func configurePlaylist(
+    func configurePlaylist(
         song: Song,
         playlist: [Song],
         playlistName: String,
@@ -365,7 +370,7 @@ class AudioPlayerManager: ObservableObject {
     }
     private func updateNavigationButtons() {
         let commandCenter = MPRemoteCommandCenter.shared()
-        commandCenter.nextTrackCommand.isEnabled = currentIndex < playlist.count - 1
+        commandCenter.nextTrackCommand.isEnabled = currentIndex < playlist.count - 1 && !(skips > 20 && authManager?.currentUser?.plan == "Free")
         commandCenter.previousTrackCommand.isEnabled = currentIndex > 0
     }
 
@@ -389,7 +394,7 @@ class AudioPlayerManager: ObservableObject {
                         print("❌ Error importing", filename, ":", error.localizedDescription)
                     }
                     
-                    // Progress + give the runloop breathing room
+                
                     if i % 100 == 0 {
                         print("Progress: \(i)/\(sourceURLs.count)")
                         
@@ -435,7 +440,7 @@ class AudioPlayerManager: ObservableObject {
                         print("❌ Error importing", filename, ":", error.localizedDescription)
                     }
                     
-                    // Progress + give the runloop breathing room
+                    
                     if i % 100 == 0 {
                         print("Progress: \(i)/\(sourceURLs.count)")
                         
@@ -496,6 +501,7 @@ class AudioPlayerManager: ObservableObject {
     
     func playNext() {
         guard currentIndex + 1 < playlist.count else { return }
+        
         currentIndex += 1
         updateNavigationButtons()
         if currentIndex == playlist.count{
@@ -516,9 +522,9 @@ class AudioPlayerManager: ObservableObject {
     
     func playPrevious() {
         guard currentIndex > 0 else { return }
-        updateNavigationButtons()
+      
         currentIndex -= 1
-        
+        updateNavigationButtons()
         playSong(
             playlist[currentIndex],
             from: playlist,

@@ -9,6 +9,51 @@ import SwiftUI
 import SwiftData
 import AVFoundation
 
+enum MusicSchemaV1: VersionedSchema{
+    static var versionIdentifier = Schema.Version(1,0,0)
+    static var models:[any PersistentModel.Type] {
+       [ Song.self,
+        Album.self
+        ,AlbumSearchHistory.self,
+        Artist.self,
+        Genre.self,
+        SearchHistory.self,
+        Playlist.self,
+        User.self,
+        
+        PlayHistory.self,
+        SongSearchHistory.self,
+        ArtistSearchHistory.self,
+        PlaylistSongs.self]
+    }
+
+}
+enum MusicSchemaV2: VersionedSchema{
+    static var versionIdentifier = Schema.Version(2,0,0)
+    static var models:[any PersistentModel.Type] {
+    [Song.self,
+        Album.self,AlbumSearchHistory.self,
+        Artist.self,
+        Genre.self,
+        SearchHistory.self,
+        Playlist.self,
+        User.self,
+        PlayHistory.self,
+        SongSearchHistory.self,
+        ArtistSearchHistory.self,
+        PlaylistSongs.self]
+    }
+
+}
+enum MusicMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type]{
+        [MusicSchemaV1.self,MusicSchemaV2.self]
+    }
+    static var stages: [MigrationStage]{
+        [.lightweight(fromVersion: MusicSchemaV1.self, toVersion: MusicSchemaV2.self)]
+    }
+    
+}
 @main
 struct musicApp: App {
     let container: ModelContainer
@@ -19,8 +64,8 @@ struct musicApp: App {
         do {
             let schema = Schema([
                 Song.self,
-                Album.self
-                ,AlbumSearchHistory.self,
+                Album.self,
+                AlbumSearchHistory.self,
                 Artist.self,
                 Genre.self,
                 SearchHistory.self,
@@ -36,7 +81,11 @@ struct musicApp: App {
             
            
             let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-            let container = try ModelContainer(for: schema, configurations: [config])
+            let container = try ModelContainer(
+                for: schema,
+                configurations: [config]
+               
+            )
             self.container = container
             _ = ModelContext(container)
             
