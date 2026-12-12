@@ -368,7 +368,7 @@ class AudioPlayerManager: ObservableObject {
             
         }
     }
-    private func updateNavigationButtons() {
+    func updateNavigationButtons() {
         let commandCenter = MPRemoteCommandCenter.shared()
         commandCenter.nextTrackCommand.isEnabled = currentIndex < playlist.count - 1 && !(skips > 20 && authManager?.currentUser?.plan == "Free")
         commandCenter.previousTrackCommand.isEnabled = currentIndex > 0

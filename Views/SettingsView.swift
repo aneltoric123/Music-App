@@ -208,7 +208,9 @@ struct SettingsView:View{
 }
 
 struct SubscriptionsView:View {
-    @State private var showInfoTier:Bool = false
+    @State private var showInfoTier1:Bool = false
+    @State private var showInfoTier2:Bool = false
+    @State private var showInfoTier3:Bool = false
     @EnvironmentObject var authManager:AuthManager
     @EnvironmentObject var audioManager:AudioPlayerManager
     private var currentPlan: String {
@@ -255,9 +257,15 @@ struct SubscriptionsView:View {
                 else{
                     Text("Your current tier is \(currentPlan)").font(.title2).padding()
                 }
-                tierView("Tier 1")
-                tierView("Tier 2")
-                tierView("Tier 3")
+                tierView("Tier 1").sheet(isPresented: $showInfoTier1){
+                    InfoPopupView(tier: "Tier 1").presentationDetents([.medium,.large])
+                }
+                tierView("Tier 2").sheet(isPresented: $showInfoTier2){
+                    InfoPopupView(tier: "Tier 2").presentationDetents([.medium,.large])
+                }
+                tierView("Tier 3").sheet(isPresented: $showInfoTier3){
+                    InfoPopupView(tier: "Tier 3").presentationDetents([.medium,.large])
+                }
                 
                 
                 if(currentPlan != "Free"){
@@ -277,8 +285,15 @@ struct SubscriptionsView:View {
     private func tierView(_ tier: String) -> some View{
         HStack{
             Button{
-                showInfoTier = true
-                InfoPopupView(tier: tier)
+                if(tier == "Tier 1"){
+                    showInfoTier1 = true
+                }
+                else if(tier == "Tier 2"){
+                    showInfoTier2 = true
+                }
+                else{
+                   showInfoTier3 = true
+                }
             }
             label:{
                 Image(systemName: "info.circle").resizable().scaledToFit().frame(width: 20, height: 20).padding(.leading,10)
@@ -290,6 +305,7 @@ struct SubscriptionsView:View {
             Button
             {
                 setPlan(tier)
+                audioManager.updateNavigationButtons()
             }
             label:
             {
@@ -319,28 +335,29 @@ struct InfoPopupView:View {
     var body: some View {
         VStack{
             HStack{
-                Text("\(tier) info").font(.title).fontWeight(.bold)
+                Text("\(tier) info").font(.title).fontWeight(.bold).padding()
                 Spacer()
+                
                 Button{
                     dismiss()
                 }label:
                 {
                     Image(systemName: "xmark.circle.fill").foregroundColor(.secondary)
-                }
+                }.padding()
             }
             
             if(tier == "Free"){
-                Text("With a \(tier) subscription you have 20 skips a day and 1000 diffrenet songs from each genre you can listen to anytime with a network connection.If you want to unlock unlimited skips and more songs look at other plans :)").font(.title2)
+                Text("With a \(tier) subscription you have 20 skips a day and 1000 diffrenet songs from each genre you can listen to anytime with a network connection.If you want to unlock unlimited skips and more songs look at other plans :)").font(.title2).padding()
             }
             else if (tier == "Tier 1"){
-                Text("With a \(tier) subscription you have unlimited skips 2000 single songs from each genre and  you can listen to anytime without an network connection.You can have all of this for the cheap price of: 1.99$/m").font(.title2)
+                Text("With a \(tier) subscription you have unlimited skips 2000 single songs from each genre and  you can listen to anytime with an network connection.You can have all of this for the cheap price of: 1.99$/m").font(.title2).padding()
                 
             }
             else if (tier == "Tier 2"){
-                Text("With a \(tier) subscription you have unlimited skips and 3000 songs from each genre and  you can listen to anytime without an network connection.You can have all of this for the cheap price of: 2.99$/m").font(.title2)
+                Text("With a \(tier) subscription you have unlimited skips and 3000 songs from each genre and  you can listen to anytime with an network connection.You can have all of this for the cheap price of: 2.99$/m").font(.title2).padding()
             }
             else if (tier == "Tier 3"){
-                Text("With a \(tier) subscription you have unlimited skips and unlimited diffrenet songs from each genre you can listen to anytime with a network connection.You can have all of this for the cheap price of: 4.99$/m or you can have a one time yearly of 30$").font(.title2)
+                Text("With a \(tier) subscription you have unlimited skips and unlimited diffrenet songs from each genre you can listen to anytime without a network connection.You can have all of this for the cheap price of: 4.99$/m or you can have a one time yearly of 30$").font(.title2).padding()
             }
         
           
