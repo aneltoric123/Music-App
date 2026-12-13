@@ -1,6 +1,7 @@
 # Music App: funkcionalna specifikacija
 
 |---|---|
+
 | **Člani** | Anel Torić |
 | **Repozitorij** | https://github.com/… |
 | **Platforma in orodja** | iOS,Swift,SwiftUI,JSON,SwiftData |
@@ -74,7 +75,7 @@ Aplikacija predvsem rešuje problem slabih in predragih aplikacij za poslušanje
 Scenario: Uspešno ustvarimo playlist
   Given Uporabnik nima playlistov in hoče ustvariti enega
   When Uporabnik tapne "Create New Playlist" vnese Ime in potrdi
-  Then Playlist se pojavi v uporabnikovi knjižnici in nima 0 pesmi
+  Then Playlist se pojavi v uporabnikovi knjižnici in ima 0 pesmi
 
 Scenario: Uporabnik ne vense imena
   Given privaljen uporabnik na zaslonu Knjižnica
@@ -157,7 +158,7 @@ Scenario: Pesem nima datoteke
 Scenario: Odstranitev pesmi iz queue
   Given uporabnik odpre "view" za queue in vidi pesmi v queue
   When uporabnik "tap hold" na pesem v queue in jo odstrani(lahko tudi več naenkrat)
-  Then pesem se začne igrati in lahko jo poslušamo
+  Then pesem/pesmi so odstranjene iz queue
 
 Scenario: Queue prazen
   Given  uporabnik je na zadnji pesmi v queue,naslednje ni
@@ -230,7 +231,7 @@ Scenario: Play brez predvajanja
  ``` 
    ### US-011: Priljubljene pesmi in izvajalci
 
-**Kot** uporabnik **želim** imeti  urejanja queue **da** lahko optimiziran svojo poslušalno izkušnjo
+**Kot** uporabnik **želim** imeti  možnosti sledenje svojim najljubšim pesnikov **da** lahko vidim kdaj izdajo novo pesem
 **Prioriteta:** Must
 
 ```gherkin
@@ -239,7 +240,7 @@ Scenario: Označitev priljubljenega pesnika
   When tapnemo na opcije in kliknemo "follow artist"
   Then vsakič ko pesnik objavi novo pesem uporabnik lahko vidi
 
-Scenario: Queue prazen
+Scenario: Odstranimo označitev priljubljenega pesnika
   Given  isčemo pesnika v iskalniku
   When tapnemo na opcije in kliknemo "unfollow artist"
   Then uporabnik ne več "followa" pesnika
@@ -303,60 +304,60 @@ Za vsak imamo screenshot v docs/img/;opis navaja elementu na zaslonu
 
 #### Prijava/Registracija
 
-![Prijava/Registracija](img/IMG_1844.jpeg)`› # TODO ADD SCREENSHOT
+![Prijava/Registracija](img/IMG_1844.jpeg)
 
 Uporabnik vnese uporabniško in geslo ter se registrira ali prijavi;ob naslednjih prijavah se prijavi s FaceID **Pokriva:** US-02
 
 
 #### Knjižnica
 
-![Knjižnica](img/IMG_1660.png)`›
+![Knjižnica](img/IMG_1660.png)
 
 Knjižnica uporabnika: seznam playlistov uporabnika,gumb nov playlist,"following artists",iskalnik v knjižnici  ter še zavihki na dnu zaslona.
 **Pokriva:**US-04,US-05,US-11
 
 ### Homepage
-![Homepage](img/IMG_1664.png)`›
+![Homepage](img/IMG_1664.png)
 
 Uporabnik domača stran,vidi nove pesmi,nove pesmi najljubših artistov,priporočene pesmi ter še ostale stvari **Pokriva:** US-05
 
 ### AddSongPlaylist
-![AddSongPlaylist](img/IMG_1665.png)`›
+![AddSongPlaylist](img/IMG_1665.png)
 
 Uporabnik lahko vidi vse playliste in lahko doda pesem v kateregakoli od njih(lahko tudi več kot 1),ter še lahko ustvari playlist in se bom avtomatsko dodala v playlist **Pokriva:** US-01,US-011,
 
 #### Poslušalna statistika
 
-![Poslušalna statistika](img/IMG_1662.png)`›
+![Poslušalna statistika](img/IMG_1662.png)
 
 Uporabnik ima pregled na svoje najbolj poslušane pesmi/pesnike v določenem časovnem obdobju(1D,7D,30D,ALLTime) **Pokriva:** US-07
 
 
 #### Iskalnik
 
-![Iskalnik](img/IMG_1663.png)`›
+![Iskalnik](img/IMG_1663.png)
 
 Uporabnik vnese nek niz in aplikacija mu vrne artiste,albume,pesmi ki ustrezajo na začetku ima tudi svojo iskalno zgodovino **Pokriva:** US-04
 
 
 #### Playlist
 
-![Playlist](img/IMG_1671.png)`›
+![Playlist](img/IMG_1671.png)
 
 Uporabnik lahko vidi vse podrobnosti o playlist ime,število pesmi,vrstni red pesmi ter še lahko "shuffle" play in začne predvajati playlist **Pokriva:** US-01,US-05
 #### Queue
 
-![Queue](img/IMG_1668.png)`›
+![Queue](img/IMG_1668.png)
 
 Uporabnik lahko vidi vse podrobnosti o queue trenutni vrstni red pesmi,vse pesmi,lahko jih odstrani,doda v playlist **Pokriva:** US-05,US-06
 #### Album
 
-![Album](img/IMG_1667.png)`›
+![Album](img/IMG_1667.png)
 
 Uporabnik lahko vidi vse podrobnosti o albumu ime,število pesmi,vrstni red pesmi,pesniki ter še lahko "shuffle" play in začne predvajati album **Pokriva:** US-04
 
 ### Artist
-![Artist](img/IMG_1666.png)`›
+![Artist](img/IMG_1666.png)
 
 Uporabnik lahko vidi vse podrobnosti o artistu ime,število pesmi,featuri,albumiv in začne predvajati vse pesmi pesnika **Pokriva:** US-04
 
@@ -406,13 +407,13 @@ flowchart LR
 
 ```mermaid
 erDiagram
-    ALBUM ||--o{ SONG : "vsebuje"
+    ALBUM ||--o{ SONG: "vsebuje"
     ARTIST ||--o{ ALBUM: "izda"
-    ARTIST ||--o {SONG: "izvaja"
-    GENRE ||--o {SONG: "pripada"
+    ARTIST ||--o{ SONG: "izvaja"
+    GENRE ||--o{ SONG: "pripada"
     USER ||--o { PLAYLIST: "ustvari"
     USER ||--o { PLAYHISTORY: "posluša"
-    SONG ||--o {PLAYHISTORY: "beleži 
+    SONG ||--o { PLAYHISTORY: "beleži 
     USER ||--o { SONG: "blokira"
     USER ||--o { ARTIST: "blokira"
     USER ||--o { ARTIST: "followa"
@@ -420,19 +421,10 @@ erDiagram
     USER ||--o { ARTISTSEARCHHISOTRY: "išče"
     USER ||--o { ALBUMSEARCHHISTORY: "išče"
     USER ||--o { SEARCHHISTORY: "išče"
-    PLAYLIST ||--o {PLAYLISTSONGS : "vsebuje"
+    PLAYLIST ||--o { PLAYLISTSONGS : "vsebuje"
     ALBUMSEARCHHISTORY || --o{ ALBUM: "beleži"
     SONGSEARCHHISTORY || --o{ SONG: "beleži"
     ARTISTSEARCHHISTORY || --o{ ARTIST: "beleži"
-    ALBUMSE
-    ENTITETA_A {
-        string id PK
-        string ime
-    }
-    ENTITETA_B {
-        string id PK
-        string entitetaAId FK
-    }
 ```
 
 ### Playlist
