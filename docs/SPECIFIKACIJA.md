@@ -4,7 +4,7 @@
 | **Člani** | Anel Torić |
 | **Repozitorij** | https://github.com/… |
 | **Platforma in orodja** | iOS,Swift,SwiftUI,JSON,SwiftData |
-| **Različica dokumenta** | 1.2 13.12.2026  |
+| **Različica dokumenta** | 1.3 13.12.2026  |
 
 ---
 
@@ -289,11 +289,11 @@ flowchart LR
     N --> |tap na statistiko| ST[Prikaz statistike]
     N --> |tap na naročnine| NT[Prikaz možnih naročnin]
     N --> |logout| PR[Prijava/Registracija]
-    I --> [tap na pesem] MP[Miniplayer Predvajalnik]
-    I --> [tap na album] A[Album]
-    I --> [tap na artist] ART[Artist]
-    MP --> [tap na MP] Q[Queue]
-    Q --> [tap na Add Playlist] AddP[Add Playlist Song]
+    I --> |tap na pesem| MP[Miniplayer Predvajalnik]
+    I --> |tap na album| A[Album]
+    I --> |tap na artist| ART[Artist]
+    MP --> |tap na MP| Q[Queue]
+    Q --> |tap na Add Playlist| AddP[Add Playlist Song]
     
  ```
 
@@ -406,7 +406,25 @@ flowchart LR
 
 ```mermaid
 erDiagram
-    ENTITETA_A ||--o{ ENTITETA_B : "‹povezava›"
+    ALBUM ||--o{ SONG : "vsebuje"
+    ARTIST ||--o{ ALBUM: "izda"
+    ARTIST ||--o {SONG: "izvaja"
+    GENRE ||--o {SONG: "pripada"
+    USER ||--o { PLAYLIST: "ustvari"
+    USER ||--o { PLAYHISTORY: "posluša"
+    SONG ||--o {PLAYHISTORY: "beleži 
+    USER ||--o { SONG: "blokira"
+    USER ||--o { ARTIST: "blokira"
+    USER ||--o { ARTIST: "followa"
+    USER ||--o { SONGSEARCHHISOTRY: "išče"
+    USER ||--o { ARTISTSEARCHHISOTRY: "išče"
+    USER ||--o { ALBUMSEARCHHISTORY: "išče"
+    USER ||--o { SEARCHHISTORY: "išče"
+    PLAYLIST ||--o {PLAYLISTSONGS : "vsebuje"
+    ALBUMSEARCHHISTORY || --o{ ALBUM: "beleži"
+    SONGSEARCHHISTORY || --o{ SONG: "beleži"
+    ARTISTSEARCHHISTORY || --o{ ARTIST: "beleži"
+    ALBUMSE
     ENTITETA_A {
         string id PK
         string ime
@@ -417,39 +435,94 @@ erDiagram
     }
 ```
 
-### User
-
-| Atribut | Tip | Obvezen | Opis |
-|---|---|---|---|
-| ‹id› | ‹string› | da | ‹…› |
-| ‹id› | ‹string› | da | ‹…› |
-| ‹id› | ‹string› | da | ‹…› |
-| ‹id› | ‹string› | da | ‹…› |
-
-**Hramba:** samo na napravi
-
 ### Playlist
 
 | Atribut | Tip | Obvezen | Opis |
 |---|---|---|---|
-| ‹id› | ‹string› | da | ‹…› |
-
+| id_genre | Int | da | id |
+| name | String | da | ime playlist |
+| shuffle | Bool | da | shuffle play,ko uporabnik hoče predvajati playlist ali se bo naključno ali v zaporedju predvajal |
+| owner | User | da | lastnik playlista |
+| entries | [PlaylistSongs] | da | reševanje M:N relacije |
 
 ### Genre
 
 | Atribut | Tip | Obvezen | Opis |
 |---|---|---|---|
-| ‹id› | ‹string› | da | ‹…› |
+| id_genre | Int | da | id |
+| name | String | da | ime žanra |
+| songs | [Song] | da | vse pesmi ki pripadajo temu žanru |
 
 
 ### Album
 
 | Atribut | Tip | Obvezen | Opis |
 |---|---|---|---|
-| ‹id› | ‹string› | da | ‹…› |
+| id_album | Int | da | id |
+| name | String | da | ime albuma |
+| artists | [Artist] | da | Pesniki v Albumu |
+| songs | [Song] | da | Pesmi v Albumu |
+
+### Artist
+
+| Atribut | Tip | Obvezen | Opis |
+|---|---|---|---|
+| id | Int | da | id |
+| name | String | da | ime pesnika |
+| albums | [Album] | da | albumi od pesnika |
+| songs | [Song] | da | Pesmi od pesnika |
+
+### Song
+
+| Atribut | Tip | Obvezen | Opis |
+|---|---|---|---|
+| id_song | Int | da | id |
+| title | String | da | ime pesmi |
+| filepath | String | da | pot do datoteke |
+| genre | Genre | ne | Žanr od pesmi |
+| album | Album | ne | Album od pesmi |
+| artists | [Artist] | da | V pesniki v pesmi |
+| primaryArtistId | Int | ne | glavni pesnik pesmi |
 
 
+### PlayHistory
 
+| Atribut | Tip | Obvezen | Opis |
+|---|---|---|---|
+| id | UUID | da | id |
+| playedAt | Date | da | kdaj je pesem bila predvajana |
+| secondsPlayed | Double | da | sekund predvajanja pesmi |
+| completed | Bool | da | ali je pesem bila predvajana do konca |
+| user | User | da | Uporabnik |
+| song | Song | da | Pesem |
+
+### Album/Artist/Song-SearchHistory
+
+| Atribut | Tip | Obvezen | Opis |
+|---|---|---|---|
+| id | UUID | da | id |
+| date | Date | da | kdaj je bilo iskano |
+| album/text/artist | Album/String/Artist | da | ali je bila iskana pesem,pesnik ali album |
+| user | User | da | Uporabnik |
+
+
+### User
+
+| Atribut | Tip | Obvezen | Opis |
+|---|---|---|---|
+| id | UUID | da | id |
+| username | String | da | uporabniško ime |
+| password | String] | da | hashirano geslo |
+| plan | String | da | plan od uporabnika |
+| salt | String | da | sol za geslo,bolj varno |
+| blockedSongs | [Song] | da | blokirane pesmi |
+| blockedArtists | [Artist] | da | blokirani pesniki |
+| followedArtists | [Artist] | da | pesniki,ki jih uporabniki sledi(following) |
+| playlists | [Playlist] | da | playlist od uporabnika |
+| PlayHistory | [PlayHistory] | da | Poslušalna statistika uporabnika |
+| albumSearchHistory | [Album] | da | iskalna zgodovina uporabnika za albume |
+| songSearchHistory | [Song] | da | iskalna zgodovina uporabnika za pesmi |
+| artistSearchHistory | [Artist] | da | iskalna zgodovina uporabnika za pesnike |
 ---
 
 ## 7. Zunanji vmesniki (če velja)
@@ -472,35 +545,97 @@ Aplikacija ne uporablja zunanjih spletnih API-jev,ker so vsi podatki lokalni,zat
 
 ## 8. Dinamika
 
-### 8.1 ‹Ime poteka›
+### 8.1 Predvajanje pesmi
 
-‹Sekvenčni diagram za najpomembnejši potek v aplikaciji. Če aplikacija uporablja oddaljene podatke, narišite vsaj dva, npr. oddajo podatkov in prijavo uporabnika. Kjer je napaka mogoča (ni povezave, strežnik vrne napako), jo diagram pokaže.›
+Najpomembnejši potek v aplikaciji:uporabnik izbere pesem,aplikacija jo predvaja in beleži poslušanje.Ker aplikacija nima strežnika,je napaka mogoča le,če zvočne datoteke pesmi ni.
 
 ```mermaid
 sequenceDiagram
-    actor U as ‹Vloga›
-    participant A as Aplikacija
-    participant S as ‹Strežnik›
-    U->>A: ‹dejanje›
-    A->>S: ‹zahteva›
-    alt uspeh
-        S-->>A: ‹odgovor›
-        A-->>U: ‹kaj vidi uporabnik›
-    else napaka
-        S-->>A: ‹napaka›
-        A-->>U: ‹sporočilo o napaki›
+    actor U as Uporabnik
+    participant V as Zaslon Iskalnik
+    participant P as PlayerManager
+    participant A as AVPlayer
+    participant D as SwiftData
+    U->>V: tap na pesem
+    V->>P: predvajaj(pesem)
+    alt zvočna datoteka obstaja
+        P->>A: naloži in zaženi predvajanje
+        A-->>P: predvajanje teče
+        P->>P: posodobi MPNowPlayingInfoCenter (naslov, izvajalec, čas)
+        P->>D: shrani PlayHistory(pesem, predvajanoOb)
+        P-->>U: prikaže predvajalnik z naslovom in trajanjem
+    else datoteka manjka
+        P-->>U: sporočilo »Pesmi ni mogoče predvajati« in preskok na naslednjo pesem
     end
 ```
+
+### 8.2 Prijava s FaceID
+
+Drugi potek:prijava uporabnika z biometriko,z vejo za neuspešno prepoznavanje
+
+```mermaid
+sequenceDiagram
+    actor U as Uporabnik
+    participant A as AuthManager
+    participant LA as LocalAuthentication
+    U->>A: odpri aplikacijo
+    A->>LA: evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics)
+    alt uspešno prepoznavanje obraza
+        LA-->>A: uspeh
+        A-->>U: prikaže zaslon HomePage
+    else neuspešno prepoznavanje ali zavrnitev
+        LA-->>A: napaka
+        A-->>U: zahteva,dokler ni pravilen obraz
+    end
+```
+
+### 8.3 Stanja:predvajalnik
+
+Objekt s stanj je predvajalnik(AudioPlayerManager)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Zastavljen
+    Zastavljen --> Predvaja : play
+    Predvaja --> Pavza : pause ali prekinitev (klic, druga aplikacija)
+    Pavza --> Predvaja : play
+    Predvaja --> Zastavljen : konec queue ali stop
+    Pavza --> Zastavljen : stop
+```
+
+### 8.4 Algoritem:statistika najbolj poslušanih pesmi
+
+Vhod: seznam dogodkov poslušanja iz SwiftData: songId(UUID),predvajanoOb(Date),sekunde(Int),completed(Bool),pa relationship med User in Song
+
+Izhod: seznam  vseh pesmi z naslovom(String) in številom predvajanj(Int)
+
+Pravilo: dogodke združi po songId,preštej dogodke vsake skupine,razvrsti skupine padajoče po številu predvajanj in vzemi vse po vrstnem redu.Pesem zabeležimo v bazo le če jih je uporabnik poslušal vsaj za 30 sekund.
+
+Robni primeri:prazen seznam dogodkov pomeni prazen rezultat in izpis "No data.Start listening to music!".
+
+Primer: dogodki v bazi pesem A*3,pesem B*1,pesem C*1.Rezultat:A(3 -predvajanja),B(1),C(1)
+
 
 ---
 
 ## 9. Sledljivost
 
-‹Tabelo posodabljajte med razvojem. Na zagovoru po njej pregledamo, kaj deluje. Zgodba je »narejena« šele, ko so njeni scenariji preverjeni.›
 
 | Zgodba | Prioriteta | Zasloni | Preverjanje | Stanje |
 |---|---|---|---|---|
-| US-01 | ‹Must› | ‹…› | ‹ročni test po scenarijih / avtomatski test / demonstracija na zagovoru› | ‹načrtovano / v delu / narejeno› |
+| US-01 | Must | Podrobnosti playlista,Add Song playlist,Knjižnica | ročni test po scenarijih | narejeno |
+| US-02 | Must | Prijava/Registracija | ročni test po scenarijih | narejeno |
+| US-03 | Must | Prijava/Registracija,profil | ročni test po scenarijih| narejeno |
+| US-04 | Must | Iskalnik,Knjižnica |ročni test po scenarijih | narejeno |
+| US-05 | Must | Predvajalnik |ročni test po scenarijih | narejeno |
+| US-06 | Should | Queue,Predvajalnik,Podrobnost playlist | ročni test po scenarijih | narejeno |
+| US-07 | Must | Statisika | ročni test po scenarijih |narejeno |
+| US-08 | Must | Profil/Nastavitve in plan | ročni test po scenarijih | narejeno |
+| US-09 | Could | Predvajalnik | ročni test po scenarijih | narejeno |
+| US-10 | Must | Predvajalnik,Queue | ročni test po scenarijih | narejeno |
+| US-11 | Must | Playlist,Knjižnica,Predvajalnik | ročni test po scenarijih | narejeno |
+
+
 
 ---
 
@@ -508,11 +643,10 @@ sequenceDiagram
 
 | Različica | Datum | Spremembe |
 |---|---|---|
-| 1.0 | 1.9.2026 | Prva različica |
-| 1.1 | 10.12.2026| Druga različica |
-| 1.2 | 10.12.2026| Tretja različica |
-| 1.3 | 10.12.2026| Četrta različica |
-| 1.4 | 14.12.2026 | Peta različica |
-| 1.5 | 15.12.2026 | Končna različica
+| 1.0 | 11.12.2026 | Prva različica |
+| 1.1 | 12.12.2026 | Druga različica |
+| 1.2 | 13.12.2026 | Tretja različica |
+| 1.3 | 14.12.2026 | Četrta različica |
+| 1.4 | 15.12.2026 | Končna različica |
 
 ---

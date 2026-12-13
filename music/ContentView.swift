@@ -75,10 +75,11 @@ struct ContentView: View {
             }.environmentObject(audioManager).environmentObject(authManager)
             
             .onChange(of: scenePhase) { _, phase in
-                if phase != .active && audioManager.currentSong != nil { audioManager.saveNow() }
                 if phase == .active{
                     resetSkips()
                 }
+                if phase != .active && audioManager.currentSong != nil { audioManager.saveNow() }
+                
             }.onAppear{
                 resetSkips()
             }
@@ -103,6 +104,7 @@ struct ContentView: View {
             currentDay = today
             audioManager.skips = 0
         }
+        print(audioManager.skips)
     }
     /*func generateSongs() -> [Song] {
         let plan = authManager.currentUser!.plan

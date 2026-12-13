@@ -45,6 +45,7 @@ class AudioPlayerManager: ObservableObject {
     var playlistTitle: String = ""
     var currentIndex: Int = 0
     var isPlaylistShuffled: Bool = false
+    @State private var currentDay = Calendar.current.startOfDay(for: Date())
     private static let queueKey = "saveQueue"
     private var saveTask: Task<Void, Never>?
     private var isRestoring = false
@@ -53,10 +54,25 @@ class AudioPlayerManager: ObservableObject {
         setupRemoteControls()
         configureAudioSession()
     }
+    
     private func snapShot() -> QueueSnapshot{
         
-        QueueSnapshot(currentSong: currentSong!.id_song, playlist: playlist.map(\.id_song), playlistTitle: playlistTitle, currentIndex: currentIndex, showMiniPlayer: isShowingMiniPlayer, showingMiniPlayerBottom: isShowingMiniPlayerBottom, currentTime: currentTime,skips:skips)
+        QueueSnapshot(currentSong: currentSong!.id_song, playlist: playlist.map(\.id_song), playlistTitle: playlistTitle, currentIndex: currentIndex, showMiniPlayer: isShowingMiniPlayer, showingMiniPlayerBottom: isShowingMiniPlayerBottom, currentTime: currentTime,skips:resetSkips())
         
+    }
+    func resetSkips() -> Int{
+        let today = Calendar.current.startOfDay(for: Date())
+        if today != currentDay{
+            currentDay = today
+            skips = 0
+            print(skips)
+            return 0
+        }
+        else{
+            print(skips)
+            return skips
+        }
+       
     }
     func saveNow(){
         saveTask?.cancel()
