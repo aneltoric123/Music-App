@@ -2,9 +2,9 @@
 
 |---|---|
 | **Člani** | Anel Torić |
-| **Repozitorij** | ‹https://github.com/…› |
+| **Repozitorij** | https://github.com/… |
 | **Platforma in orodja** | iOS,Swift,SwiftUI,JSON,SwiftData |
-| **Različica dokumenta** | 1.0 11.12.2026 |
+| **Različica dokumenta** | 1.2 13.12.2026  |
 
 ---
 
@@ -297,15 +297,15 @@ flowchart LR
     
  ```
 
-### 4.2 Zasloni  # TODO FIX POKRIVA
+### 4.2 Zasloni
 
 Za vsak imamo screenshot v docs/img/;opis navaja elementu na zaslonu
 
 #### Prijava/Registracija
 
-![Prijava/Registracija](img/IMG_1672.png)`› # TODO ADD SCREENSHOT
+![Prijava/Registracija](img/IMG_1844.jpeg)`› # TODO ADD SCREENSHOT
 
-Uporabnik vnese uporabniško in geslo ter se registrira ali prijavi;ob naslednjih prijavah se prijavi s FaceID **Pokriva:** US-01
+Uporabnik vnese uporabniško in geslo ter se registrira ali prijavi;ob naslednjih prijavah se prijavi s FaceID **Pokriva:** US-02
 
 
 #### Knjižnica
@@ -313,17 +313,17 @@ Uporabnik vnese uporabniško in geslo ter se registrira ali prijavi;ob naslednji
 ![Knjižnica](img/IMG_1660.png)`›
 
 Knjižnica uporabnika: seznam playlistov uporabnika,gumb nov playlist,"following artists",iskalnik v knjižnici  ter še zavihki na dnu zaslona.
-**Pokriva:**US-02
+**Pokriva:**US-04,US-05,US-11
 
 ### Homepage
 ![Homepage](img/IMG_1664.png)`›
 
-Uporabnik domača stran,vidi nove pesmi,nove pesmi najljubših artistov,priporočene pesmi ter še ostale stvari **Pokriva:** US-01
+Uporabnik domača stran,vidi nove pesmi,nove pesmi najljubših artistov,priporočene pesmi ter še ostale stvari **Pokriva:** US-05
 
 ### AddSongPlaylist
 ![AddSongPlaylist](img/IMG_1665.png)`›
 
-Uporabnik lahko vidi vse playliste in lahko doda pesem v kateregakoli od njih(lahko tudi več kot 1),ter še lahko ustvari playlist in se bom avtomatsko dodala v playlist **Pokriva:** US-01
+Uporabnik lahko vidi vse playliste in lahko doda pesem v kateregakoli od njih(lahko tudi več kot 1),ter še lahko ustvari playlist in se bom avtomatsko dodala v playlist **Pokriva:** US-01,US-011,
 
 #### Poslušalna statistika
 
@@ -336,29 +336,29 @@ Uporabnik ima pregled na svoje najbolj poslušane pesmi/pesnike v določenem ča
 
 ![Iskalnik](img/IMG_1663.png)`›
 
-Uporabnik vnese nek niz in aplikacija mu vrne artiste,albume,pesmi ki ustrezajo na začetku ima tudi svojo iskalno zgodovino **Pokriva:** US-01
+Uporabnik vnese nek niz in aplikacija mu vrne artiste,albume,pesmi ki ustrezajo na začetku ima tudi svojo iskalno zgodovino **Pokriva:** US-04
 
 
 #### Playlist
 
 ![Playlist](img/IMG_1671.png)`›
 
-Uporabnik lahko vidi vse podrobnosti o playlist ime,število pesmi,vrstni red pesmi ter še lahko "shuffle" play in začne predvajati playlist **Pokriva:** US-01
+Uporabnik lahko vidi vse podrobnosti o playlist ime,število pesmi,vrstni red pesmi ter še lahko "shuffle" play in začne predvajati playlist **Pokriva:** US-01,US-05
 #### Queue
 
 ![Queue](img/IMG_1668.png)`›
 
-Uporabnik lahko vidi vse podrobnosti o queue trenutni vrstni red pesmi,vse pesmi,lahko jih odstrani,doda v playlist **Pokriva:** US-01
+Uporabnik lahko vidi vse podrobnosti o queue trenutni vrstni red pesmi,vse pesmi,lahko jih odstrani,doda v playlist **Pokriva:** US-05,US-06
 #### Album
 
 ![Album](img/IMG_1667.png)`›
 
-Uporabnik lahko vidi vse podrobnosti o albumu ime,število pesmi,vrstni red pesmi,pesniki ter še lahko "shuffle" play in začne predvajati album **Pokriva:** US-01
+Uporabnik lahko vidi vse podrobnosti o albumu ime,število pesmi,vrstni red pesmi,pesniki ter še lahko "shuffle" play in začne predvajati album **Pokriva:** US-04
 
 ### Artist
 ![Artist](img/IMG_1666.png)`›
 
-Uporabnik lahko vidi vse podrobnosti o artistu ime,število pesmi,featuri,albumiv in začne predvajati vse pesmi pesnika **Pokriva:** US-01
+Uporabnik lahko vidi vse podrobnosti o artistu ime,število pesmi,featuri,albumiv in začne predvajati vse pesmi pesnika **Pokriva:** US-04
 
 ---
 
@@ -366,42 +366,43 @@ Uporabnik lahko vidi vse podrobnosti o artistu ime,število pesmi,featuri,albumi
 
 ### 5.1 Kontekst (C4, raven 1)
 
-
+Aplikacija je samostojen sistem brez strežnika:vsi podatki so na napravi.Zunanjega sta le API-ja naprave za biometrično prijavo (LocalAuthentication) in za predvajanje ter nadzor zvoka(AVFoundation,MediaPlayer)
 ```mermaid
 flowchart TB
-    U([‹Vloga›]) -->|‹kaj počne›| APP[‹Ime aplikacije›<br/>mobilna aplikacija]
-    APP -->|‹HTTPS / JSON›| EXT[‹Zunanji sistem, npr. Firebase ali API›]
+    U([Uporabnik]) -->|posluša muziko, ureja playliste| APP[Music App<br/>mobilna aplikacija iOS]
+    APP -->|prijava z obrazom| LA[LocalAuthentication<br/>FaceID]
+    APP -->|predvajanje zvoka| AV[AVFoundation<br/>AVPlayer, AVAudioSession]
+    APP -->|nadzor na zaklepaju in iz slušalk| MP[MediaPlayer<br/>MPRemoteCommandCenter]
+
+
 ```
 
 ### 5.2 Vsebniki (C4, raven 2) (če velja)
 
-‹Iz česa je sistem sestavljen: mobilna aplikacija, strežnik, baza, zunanje storitve, in kako se povezujejo. Notranjost aplikacije sodi v 5.3. Če nimate strežnika, to napišite.›
+Aplikacija nima lastnega strežnika ali zunanjih storitev,zatom sistem sestavljata le aplikacije in njena lokalna shramba na napravi
 
 ```mermaid
 flowchart LR
-    APP[‹Ime aplikacije›<br/>‹Flutter / Compose›] -->|‹HTTPS / JSON›| SRV[‹Strežnik ali storitev›]
-    SRV --> DB[(‹Baza›)]
-    APP --> LDB[(‹Lokalna shramba na napravi›)]
-    APP -->|‹HTTPS›| EXT[‹Zunanji API›]
+    APP[Music App<br/>SwiftUI] --> LDB[(SwiftData<br/>lokalna baza na napravi)]
+    APP --> JSON[(JSON datoteka<br/>baza, več kot 12.000 pesmi)]
 ```
 
 ### 5.3 Plasti aplikacije
 
-‹Kako je razdeljena koda. Google priporoča: uporabniški vmesnik → ViewModel (stanje zaslona) → repozitorij → viri podatkov. Enako velja za Flutter, le imena so drugačna. V enem odstavku napišite, katere knjižnice uporabljate za posamezno plast.›
+Kodo delimo na 3 plasti.Zaslone pišemo v SwiftUI.Stanje zaslonov vodijo razred @Observable,ki jih zasloni prejmejo kot @EnvironmentObject:AuthManager(registracija,plan,uporabnika,faceID),AudioPlayerManager(predvajanje pesmi,queue,playlist,beleženje ter vse ostalo potrebno za delovanje predvajanje pesmi).Podatkovna plast je SwiftData:ModelContainer z modeli iz razdelka 6;pesmi preberemo ob prvem zagonu iz JSON datoteke,ter jih naložimo iz lokalne naprave v aplikacijo(datoteke pesmi).
 
 ```mermaid
 flowchart LR
-    UI[‹Zasloni›] --> VM[‹ViewModel / stanje›]
-    VM --> R[‹Repozitorij›]
-    R --> L[(‹Lokalni vir, npr. Room / shared_preferences›)]
-    R --> N[‹Oddaljeni vir, npr. Firestore / http›]
+    UI[SwiftUI zasloni] --> VM[Managerji / stanje<br/>AuthManager, AudioPlayerManager]
+    VM --> R[SwiftData ModelContainer]
+    R --> L[(SwiftData shramba<br/>na napravi)]
+    VM --> J[JSON bralnik<br/>knjižnice]
 ```
 
 ---
 
 ## 6. Podatkovni model
 
-‹Vse entitete, ki jih aplikacija hrani, in povezave med njimi. Za relacijsko bazo (Room, SQLite) narišite ER diagram, kot je spodaj. Za dokumentno bazo (Firestore) ali preprosto shrambo (shared_preferences, datoteke) pokažite zbirke in obliko dokumenta, npr. s primerom JSON. Diagram ER lahko uporabite tudi tu, entitete so takrat zbirke.›
 
 ```mermaid
 erDiagram
@@ -416,51 +417,57 @@ erDiagram
     }
 ```
 
-### ‹Entiteta›
+### User
+
+| Atribut | Tip | Obvezen | Opis |
+|---|---|---|---|
+| ‹id› | ‹string› | da | ‹…› |
+| ‹id› | ‹string› | da | ‹…› |
+| ‹id› | ‹string› | da | ‹…› |
+| ‹id› | ‹string› | da | ‹…› |
+
+**Hramba:** samo na napravi
+
+### Playlist
 
 | Atribut | Tip | Obvezen | Opis |
 |---|---|---|---|
 | ‹id› | ‹string› | da | ‹…› |
 
-**Hramba:** samo na napravi
+
+### Genre
+
+| Atribut | Tip | Obvezen | Opis |
+|---|---|---|---|
+| ‹id› | ‹string› | da | ‹…› |
+
+
+### Album
+
+| Atribut | Tip | Obvezen | Opis |
+|---|---|---|---|
+| ‹id› | ‹string› | da | ‹…› |
+
+
 
 ---
 
 ## 7. Zunanji vmesniki (če velja)
 
-‹Za vsak zunanji sistem en podrazdelek (7.1, 7.2 …). API-ji naprave so zadnji podrazdelek. Če imate lasten strežnik, njegov API opišite v `docs/openapi.yaml` in se tu nanj sklicujte.›
+Aplikacija ne uporablja zunanjih spletnih API-jev,ker so vsi podatki lokalni,zato razdelkov za zunanje API-je ni.Uporablja naslednje API-je naprave
 
-### 7.1 ‹Ime API-ja›
 
-| | |
-|---|---|
-| **Namen** | ‹…› |
-| **Dokumentacija** | ‹povezava› |
-| **Avtentikacija** | ‹brez / API ključ / OAuth 2.0› |
-| **Omejitve** | ‹npr. največ N zahtev na minuto› |
-
-**Zahteva:**
-
-```http
-GET ‹https://…›
-```
-
-**Odgovor** (samo polja, ki jih uporabljamo):
-
-```json
-{
-  "‹polje›": "‹vrednost›"
-}
-```
-
-**Napake:** ‹kaj aplikacija stori ob napaki 4xx / 5xx, prekoračenem času ali brez povezave›
 
 ### API-ji naprave
 
 | API | Dovoljenje | Za kaj |
 |---|---|---|
-| ‹kamera› | ‹CAMERA› | ‹…› |
+| LocalAuthentication | NSFaceDUsageDescription | Prijava s FaceID(US-03) |
+| AVFoundation(AvPlayer,AVAudioSession) | Brez posebnega dovoljenja | Predvajanje zvoka,predvajanje v ozadju,izhod prek bluetooth slušalk(US-05,US-10) |
+| MediaPlayer(MPRemoteCommandCenter,MPNowPlayingInfoCenter) | Brez dovoljenja | Nadzor predvajanja na zaklepaju in in slušalk,prikaz naslova in časa na zaklepaju(US-10) |
 
+
+**Napake:** ker aplikacija ne komunicira z omrežje napak 4xx/5xx ni.Napake API-jev naprave so obdelane v scenarijih zgodb:zavrnjeno ali neuspešno FaceID pri US-03,manjkajoča zvočna datoteka pri US-05
 ---
 
 ## 8. Dinamika
