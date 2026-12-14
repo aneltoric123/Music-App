@@ -30,6 +30,7 @@ struct ContentView: View {
     }
     var likedSongs:[Song] {likedSongsPlaylist.songs}
     @Query var allSongs:[Song]
+    @State var songs:[Song] = []
     var body: some View {
        
        
@@ -53,7 +54,7 @@ struct ContentView: View {
             .task{
                 if allSongs.isEmpty {
                     importData(context: context)
-                    //allSongs = generateSongs()
+                    songs = generateSongs()
                 }
                 else{
                     
@@ -100,6 +101,7 @@ struct ContentView: View {
                 else{
                     notOnline = false
                 }
+                songs = generateSongs()
             }
             .onAppear{
                 resetSkips()
@@ -129,7 +131,7 @@ struct ContentView: View {
         }
         print(audioManager.skips)
     }
-    /*func generateSongs() -> [Song] {
+    func generateSongs() -> [Song] {
         let plan = authManager.currentUser!.plan
         var songs:[Song] = []
         let genres:[String] = ["Balkan","Rap","Pop"]
@@ -152,7 +154,7 @@ struct ContentView: View {
         }
         
         return songs
-    }*/
+    }
     
     
 

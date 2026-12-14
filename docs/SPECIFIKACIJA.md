@@ -5,7 +5,7 @@
 | **Člani** | Anel Torić |
 | **Repozitorij** | https://github.com/… |
 | **Platforma in orodja** | iOS,Swift,SwiftUI,JSON,SwiftData |
-| **Različica dokumenta** | 1.2 13.12.2026  |
+| **Različica dokumenta** | 1.3 14.12.2026  |
 
 ---
 
@@ -304,7 +304,8 @@ Za vsak imamo screenshot v docs/img/;opis navaja elemente na zaslonu
 
 ### Prijava/Registracija
 
-![Prijava/Registracija](img/IMG_1844.jpeg) #TODO ZMANJŠAJ SLIKE
+<img src="img/IMG_1844.jpeg" width="300" alt="Prijava/Registracija">
+
 
 Uporabnik vnese uporabniško in geslo ter se registrira ali prijavi;ob naslednjih prijavah se prijavi s FaceID **Pokriva:** US-02
 
@@ -402,7 +403,7 @@ flowchart LR
 
 ---
 
-## 6. Podatkovni model #TODO FIX ER MODEL
+## 6. Podatkovni model
 
 
 ```mermaid
