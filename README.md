@@ -4,6 +4,10 @@
 
 A native iOS music player built entirely in **SwiftUI** and **SwiftData** — your library, your playlists, your music. No accounts, no ads, no cloud lock-in.
 
+## Specifikacija
+[Funkcionalna specifikacija](docs/SPECIFIKACIJA.md)
+
+
 [![Platform](https://img.shields.io/badge/platform-iOS-blue)](#)
 [![Language](https://img.shields.io/badge/language-Swift-orange)](#)
 [![UI](https://img.shields.io/badge/framework-SwiftUI-brightgreen)](#)

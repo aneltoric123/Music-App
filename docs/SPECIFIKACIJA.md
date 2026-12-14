@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Člani** | Anel Torić |
-| **Repozitorij** | https://github.com/… |
+| **Repozitorij** | https://github.com/aneltoric123/Music-App |
 | **Platforma in orodja** | iOS,Swift,SwiftUI,JSON,SwiftData |
 | **Različica dokumenta** | 1.3 14.12.2026  |
 
@@ -13,7 +13,7 @@
 
 ### 1.1 Namen
 
-Aplikacija predvsem rešuje problem slabih in predragih aplikacij za poslušanje muzike.Aplikacija je namenjena,ki radi poslušajo muziko ter še plačajo za Apple Music/Spotify in so zelo nezadovoljni s storitvijo.
+Aplikacija predvsem rešuje problem slabih in predragih aplikacij za poslušanje muzike.Aplikacija je namenjena uporabnikom,ki radi poslušajo muziko ter še plačajo za Apple Music/Spotify in so zelo nezadovoljni s storitvijo.
 
 ### 1.2 Uporabniki
 
@@ -36,7 +36,7 @@ Aplikacija predvsem rešuje problem slabih in predragih aplikacij za poslušanje
 - Pregled in urejanje queue in playlista
 - Povezava z bluetooth
 - Neomejeno število skipov
-- Sledenje najljubših pesmih in pesnikov
+- Sledenje najljubših pesem in pesnikov
 - Možnost kontroliranje queue izven aplikacije
 - Možnost uporaba aplikacije brez internetne povezave
 - Izbiranje svojega plana
@@ -77,7 +77,7 @@ Scenario: Uspešno ustvarimo playlist
   When Uporabnik tapne "Create New Playlist" vnese Ime in potrdi
   Then Playlist se pojavi v uporabnikovi knjižnici in ima 0 pesmi
 
-Scenario: Uporabnik ne vense imena
+Scenario: Uporabnik ne vnese imena
   Given privaljen uporabnik na zaslonu Knjižnica
   When Uporabnik tapne "Create new playlist" in ne vnese imena in potrdi
   Then se playlista se ne ustvari in Aplikacije izpiše "Vnesi ime"
@@ -112,7 +112,7 @@ Scenario: Uspešno prijava s FaceID
   When Uporabnik odpre aplikacijo in se hoče prijaviti in aplikacija pregleda ali se ujema
   Then se uporabnik uspešno prijavi v svoj profil in lahko uporablja aplikacijo
 
-Scenario: Neuspšena prijava s FaceID
+Scenario: Neuspešna prijava s FaceID
   Given registriran uporabnik z omogočenim FaceID
   When Uporabnik gleda stran oz. je telefon odmaknjen od obraza in aplikacije ne prepozna Obraza
   Then Prijava ni uspešna,dokler ne pokaže svoj obraz
@@ -190,7 +190,7 @@ Scenario:  Uporabnik pogleda svojo statistiko,ampak še ni poslušal nobene pesm
 Scenario: Spremenimo plan
   Given uporabnik ima plan free
   When uporabnik odpre "view" za plane ter izbere novi plan
-  Then uporabnik uspešno spremeni plan ter dobi vse benefite določenga plana
+  Then uporabnik uspešno spremeni plan ter dobi vse benefite določenega plana
 
 Scenario: Neuspešna sprememba plana
   Given   uporabnik ima plan free
@@ -227,7 +227,7 @@ Scenario: Odklenemo telefon in vidimo zaklepaj
 Scenario: Play brez predvajanja
   Given  aplikacija v ozadju brez predvajanja
   When  na slušalkah pritisne gumb »play«
-  Then se predvaja zadnja predvajana pesem; če te ni, se nič ne 
+  Then se predvaja zadnja predvajana pesem; če te ni, se nič ne zgodi
  ``` 
    ### US-11: Priljubljene pesmi in izvajalci
 
@@ -300,7 +300,7 @@ flowchart LR
 
 ### 4.2 Zasloni
 
-Za vsak imamo screenshot v docs/img/;opis navaja elemente na zaslonu
+Za vsak zaslon imamo screenshot v docs/img/;opis navaja elemente na zaslonu
 
 ### Prijava/Registracija
 
@@ -381,7 +381,7 @@ flowchart TB
 
 ### 5.2 Vsebniki (C4, raven 2)
 
-Aplikacija nima lastnega strežnika ali zunanjih storitev,zatom sistem sestavljata le aplikacije in njena lokalna shramba na napravi
+Aplikacija nima lastnega strežnika ali zunanjih storitev,zato sistem sestavljata le aplikacije in njena lokalna shramba na napravi
 
 ```mermaid
 flowchart LR
@@ -418,14 +418,14 @@ erDiagram
     USER ||--o{ SONG: "blokira pesem"
     USER ||--o{ ARTIST: "blokira"
     USER ||--o{ ARTIST: "followa"
-    USER ||--o{ SONGSEARCHHISOTRY: "išče"
-    USER ||--o{ ARTISTSEARCHHISOTRY: "išče"
+    USER ||--o{ SONGSEARCHHISTORY: "išče"
+    USER ||--o{ ARTISTSEARCHHISTORY: "išče"
     USER ||--o{ ALBUMSEARCHHISTORY: "išče"
     USER ||--o{ SEARCHHISTORY: "išče"
     PLAYLIST ||--o{ PLAYLISTSONGS : "vsebuje"
     ALBUM ||--o{ ALBUMSEARCHHISTORY: "beleži"
-    SONG ||--o{ SONGSEARCHHISOTRY: "beleži"
-    ARTIST ||--o{ ARTISTSEARCHHISOTRY: "beleži"
+    SONG ||--o{ SONGSEARCHHISTORY: "beleži"
+    ARTIST ||--o{ ARTISTSEARCHHISTORY: "beleži"
 ```
 
 ### Playlist
@@ -508,6 +508,7 @@ erDiagram
 | album/text/artist/song | Album/String/Artist/Song | da | ali je bila iskana pesem,pesnik,album oz. text |
 | user | User | da | Uporabnik |
 
+**Hramba:** Podatki so shranjeni na napravi.Glavni vir podatkov je JSON datoteka.Za dostop pa imamo SwiftData.
 
 ### User
 
@@ -515,7 +516,7 @@ erDiagram
 |---|---|---|---|
 | id | UUID | da | id |
 | username | String | da | uporabniško ime |
-| password | String] | da | hashirano geslo |
+| password | String | da | hashirano geslo |
 | plan | String | da | plan od uporabnika |
 | salt | String | da | sol za geslo,bolj varno |
 | blockedSongs | [Song] | da | blokirane pesmi |
@@ -543,7 +544,7 @@ Aplikacija ne uporablja zunanjih spletnih API-jev,ker so vsi podatki lokalni,zat
 | MediaPlayer(MPRemoteCommandCenter,MPNowPlayingInfoCenter) | Brez dovoljenja | Nadzor predvajanja na zaklepaju in in slušalk,prikaz naslova in časa na zaklepaju(US-10) |
 
 
-**Napake:** ker aplikacija ne komunicira z omrežje napak, 4xx/5xx ni.Napake API-jev naprave so obdelane v scenarijih zgodb:zavrnjeno ali neuspešno FaceID pri US-03,manjkajoča zvočna datoteka pri US-05
+**Napake:** ker aplikacija ne komunicira z omrežjem, napak 4xx/5xx ni.Napake API-jev naprave so obdelane v scenarijih zgodb:zavrnjeno ali neuspešno FaceID pri US-03,manjkajoča zvočna datoteka pri US-05
 ---
 
 ## 8. Dinamika
@@ -594,7 +595,7 @@ sequenceDiagram
 
 ### 8.3 Stanja:predvajalnik
 
-Objekt s stanj je predvajalnik(AudioPlayerManager)
+Objekt s stanji je predvajalnik(AudioPlayerManager)
 
 ```mermaid
 stateDiagram-v2
