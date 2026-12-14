@@ -1,11 +1,11 @@
 # Music App: funkcionalna specifikacija
 
+| | |
 |---|---|
-
 | **Člani** | Anel Torić |
 | **Repozitorij** | https://github.com/… |
 | **Platforma in orodja** | iOS,Swift,SwiftUI,JSON,SwiftData |
-| **Različica dokumenta** | 1.3 13.12.2026  |
+| **Različica dokumenta** | 1.2 13.12.2026  |
 
 ---
 
@@ -52,12 +52,12 @@ Aplikacija predvsem rešuje problem slabih in predragih aplikacij za poslušanje
 | Pojem | Pomen v tej aplikaciji |
 |---|---|
 | Pesem | Skladba v bazi,ki ima naslov,pesnike,album ,trajanje in svojo "cover" sliko |
-|Playlist| Primer sezman pesmi enega uporabnika v nekem vrstnem redu|
+|Playlist| Primer seznam pesmi enega uporabnika v nekem vrstnem redu|
 |Knjižnica | View oz.del aplikacije ,kjer so shranjeni uporabnikovi playlisti in najljubši pesniki|
 |Baza| Vsi pesmi,pesniki in albumi,ki jih aplikacija ima shranjena v JSON datoteki|
 |Queue|Vrstni red,ki se predvajajo zdaj in naslednje v vrsti|
 |Plan| Naročinska raven/storitev uporabnik(Free,Tier 1,Tier 2,Tier 3),shranjena v modelu User|
-|Statistika poslušanja|Zgodovina predvajanja določenga uporabnika:kolikokrat in koliko časa je uporabnik poslušal določeno pesnik in določene pesnike
+|Statistika poslušanja|Zgodovina predvajanja določenega uporabnika:kolikokrat in koliko časa je uporabnik poslušal določeno pesnik in določene pesnike |
 |Zaklepaj|Zaslon zaklenjenega telefona z nadzorom predvajanja|
 
 ---
@@ -98,7 +98,7 @@ Scenario: Uspešno ustvarimo profil
 Scenario: Uporabnik ne vnese enakih gesel
   Given Uporabik se hoče registrirati
   When Uporabnik vnese dva različna gesla
-  Then Uporabnik se ne ustvari in izpiše,da se gesli ne ujemata
+  Then Račun/Profile se ne ustvari in izpiše,da se gesli ne ujemata
 ```
 ### US-03: Prijava s FaceID
 
@@ -126,7 +126,7 @@ Scenario: Neuspšena prijava s FaceID
 Scenario: Zadetki za search
   Given uporabnik odpre "view" za iskalnik
   When uporabnik v iskalno polje vpiše nek niz,ki ima dolžino vsaj 3
-  Then se v manj kot 0.1 sekundi vrne vse rezultate,ki ustrezajo določenemu nizu
+  Then se v manj kot 1 sekundi vrne vse rezultate,ki ustrezajo določenemu nizu
 
 Scenario: Nobenih zadetkov za search
   Given  uporabnik odpre "view" za iskalnik
@@ -187,15 +187,15 @@ Scenario:  Uporabnik pogleda svojo statistiko,ampak še ni poslušal nobene pesm
 **Prioriteta:** Must
 
 ```gherkin
-Scenario: Spreminimo plan
+Scenario: Spremenimo plan
   Given uporabnik ima plan free
-  When uporabnik opdre "view" za plane ter izbere novi plan
-  Then uporabnik uspšeno spremeni plan ter dobi vse benefite določenga plana
+  When uporabnik odpre "view" za plane ter izbere novi plan
+  Then uporabnik uspešno spremeni plan ter dobi vse benefite določenga plana
 
 Scenario: Neuspešna sprememba plana
   Given   uporabnik ima plan free
   When  uporabnik odpre "view" za plan, ampak sprememba je neuspešna
-  Then uporabnika še vedna na free planu
+  Then uporabnika še vedno na free planu
  ``` 
   ### US-09: Uporaba brez interneta
 
@@ -213,15 +213,15 @@ Scenario: Imamo free plan in izklopimo wifi
   When  uporabnik ugasne wifi/mobilne podatke
   Then aplikacije ne more nadaljevati brez internetne povezave
  ``` 
-  ### US-010: Nadzor predvajanja izven aplikacije
+  ### US-10: Nadzor predvajanja izven aplikacije
 
 **Kot** uporabnik **želim** imeti možnost predvajanja izven aplikacije  **da** lahko poslušam glasbo v ozadju,medtem ko delam druge stvari
 **Prioriteta:** Must
 
 ```gherkin
-Scenario: Odkelenmo telefon in vidimo zaklepaj
+Scenario: Odklenemo telefon in vidimo zaklepaj
   Given predvajanje glasbe v ozadnju in zaklenjen telefon
-  When uporabnik tapne "play next" in se začen igrati naslednja pesem
+  When uporabnik tapne "play next"
   Then pesem se začne igrati in lahko jo poslušamo
 
 Scenario: Play brez predvajanja
@@ -229,7 +229,7 @@ Scenario: Play brez predvajanja
   When  na slušalkah pritisne gumb »play«
   Then se predvaja zadnja predvajana pesem; če te ni, se nič ne 
  ``` 
-   ### US-011: Priljubljene pesmi in izvajalci
+   ### US-11: Priljubljene pesmi in izvajalci
 
 **Kot** uporabnik **želim** imeti  možnosti sledenje svojim najljubšim pesnikov **da** lahko vidim kdaj izdajo novo pesem
 **Prioriteta:** Must
@@ -259,11 +259,11 @@ Scenario: Odstranimo označitev priljubljenega pesnika
 
 | Oznaka | Kategorija | Zahteva | Kako preverimo |
 |---|---|---|---|
-| NFR-01 | Zmogljivost | Nalaganje baze z več kot 12000 pesmi iz lokalne naprave traja manj kot 5 sekund,iskanje deluje v manj kot 1 sekundi | Ročni časnovnik na napravi |
-| NFR-02 | Varnost | Uporabimo hash za gesla;dostop do apliakcije sčitimo z FaceID,biometrika aplikacije ne shranjuje(upravlja iOS) | Pregled kode in poskus prijava z napačnim obrazom |
+| NFR-01 | Zmogljivost | Nalaganje baze z več kot 12000 pesmi iz lokalne naprave traja manj kot 5 sekund,iskanje deluje v manj kot 1 sekundi | Ročni časovnik na napravi |
+| NFR-02 | Varnost | Uporabimo hash za gesla;dostop do aplikacije ščitimo z FaceID,biometrika aplikacije ne shranjuje(upravlja iOS) | Pregled kode in poskus prijave z napačnim obrazom |
 | NFR-03 | Dostopnost | vse dotikalne površine so velike vsaj 44 × 44 pt (iOS) | Pregled vseh zaslonov |
-| NFR-04 | Združljivost | Aplikacija deluja na iOS 17.0 ali novejšem,samo na Iphone | zagon na simulatorjih iPhone z iOS 17 in iOS 18 |
-| NFR-05 | Zanesljivost | Aplikacija lahko deluje brez omrežne povezave,ker so vsi podatki na napravi;po zaprtju se shrani stanje aplikacije | Ročni test v letalskem načinu in prisilni zaprtje aplikacije |
+| NFR-04 | Združljivost | Aplikacija deluje na iOS 17.0 ali novejšem,samo na Iphone | zagon na simulatorjih iPhone z iOS 17 in iOS 18 |
+| NFR-05 | Zanesljivost | Aplikacija lahko deluje brez omrežne povezave,ker so vsi podatki na napravi;po zaprtju se shrani stanje aplikacije | Ročni test v letalskem načinu in prisilno zaprtje aplikacije |
 
 ### 3.1 Osebni podatki in dovoljenja
 
@@ -286,7 +286,7 @@ flowchart LR
     HP -->|zavihek| I[Iskanje]
     HP -->|zavihek| K[Knjižnica]
     K --> |tap na playlist| PL[Podrobnosti playlista]
-    HP -->|zavihek| N[Nastavite]
+    HP -->|zavihek| N[Nastavitve]
     N --> |tap na statistiko| ST[Prikaz statistike]
     N --> |tap na naročnine| NT[Prikaz možnih naročnin]
     N --> |logout| PR[Prijava/Registracija]
@@ -300,11 +300,11 @@ flowchart LR
 
 ### 4.2 Zasloni
 
-Za vsak imamo screenshot v docs/img/;opis navaja elementu na zaslonu
+Za vsak imamo screenshot v docs/img/;opis navaja elemente na zaslonu
 
-#### Prijava/Registracija
+### Prijava/Registracija
 
-![Prijava/Registracija](img/IMG_1844.jpeg)
+![Prijava/Registracija](img/IMG_1844.jpeg) #TODO ZMANJŠAJ SLIKE
 
 Uporabnik vnese uporabniško in geslo ter se registrira ali prijavi;ob naslednjih prijavah se prijavi s FaceID **Pokriva:** US-02
 
@@ -324,33 +324,33 @@ Uporabnik domača stran,vidi nove pesmi,nove pesmi najljubših artistov,priporo�
 ### AddSongPlaylist
 ![AddSongPlaylist](img/IMG_1665.png)
 
-Uporabnik lahko vidi vse playliste in lahko doda pesem v kateregakoli od njih(lahko tudi več kot 1),ter še lahko ustvari playlist in se bom avtomatsko dodala v playlist **Pokriva:** US-01,US-011,
+Uporabnik lahko vidi vse playliste in lahko doda pesem v kateregakoli od njih(lahko tudi več kot 1),ter še lahko ustvari playlist in se bom avtomatsko dodala v playlist **Pokriva:** US-01,US-11
 
-#### Poslušalna statistika
+### Poslušalna statistika
 
 ![Poslušalna statistika](img/IMG_1662.png)
 
 Uporabnik ima pregled na svoje najbolj poslušane pesmi/pesnike v določenem časovnem obdobju(1D,7D,30D,ALLTime) **Pokriva:** US-07
 
 
-#### Iskalnik
+### Iskalnik
 
 ![Iskalnik](img/IMG_1663.png)
 
 Uporabnik vnese nek niz in aplikacija mu vrne artiste,albume,pesmi ki ustrezajo na začetku ima tudi svojo iskalno zgodovino **Pokriva:** US-04
 
 
-#### Playlist
+### Playlist
 
 ![Playlist](img/IMG_1671.png)
 
-Uporabnik lahko vidi vse podrobnosti o playlist ime,število pesmi,vrstni red pesmi ter še lahko "shuffle" play in začne predvajati playlist **Pokriva:** US-01,US-05
-#### Queue
+Uporabnik lahko vidi vse podrobnosti o playlistu ime,število pesmi,vrstni red pesmi ter še lahko "shuffle" play in začne predvajati playlist **Pokriva:** US-01,US-05
+### Queue
 
 ![Queue](img/IMG_1668.png)
 
 Uporabnik lahko vidi vse podrobnosti o queue trenutni vrstni red pesmi,vse pesmi,lahko jih odstrani,doda v playlist **Pokriva:** US-05,US-06
-#### Album
+### Album
 
 ![Album](img/IMG_1667.png)
 
@@ -378,7 +378,7 @@ flowchart TB
 
 ```
 
-### 5.2 Vsebniki (C4, raven 2) (če velja)
+### 5.2 Vsebniki (C4, raven 2)
 
 Aplikacija nima lastnega strežnika ali zunanjih storitev,zatom sistem sestavljata le aplikacije in njena lokalna shramba na napravi
 
@@ -402,7 +402,7 @@ flowchart LR
 
 ---
 
-## 6. Podatkovni model
+## 6. Podatkovni model #TODO FIX ER MODEL
 
 
 ```mermaid
@@ -411,27 +411,27 @@ erDiagram
     ARTIST ||--o{ ALBUM: "izda"
     ARTIST ||--o{ SONG: "izvaja"
     GENRE ||--o{ SONG: "pripada"
-    USER ||--o { PLAYLIST: "ustvari"
-    USER ||--o { PLAYHISTORY: "posluša"
-    SONG ||--o { PLAYHISTORY: "beleži 
-    USER ||--o { SONG: "blokira"
-    USER ||--o { ARTIST: "blokira"
-    USER ||--o { ARTIST: "followa"
-    USER ||--o { SONGSEARCHHISOTRY: "išče"
-    USER ||--o { ARTISTSEARCHHISOTRY: "išče"
-    USER ||--o { ALBUMSEARCHHISTORY: "išče"
-    USER ||--o { SEARCHHISTORY: "išče"
-    PLAYLIST ||--o { PLAYLISTSONGS : "vsebuje"
-    ALBUMSEARCHHISTORY || --o{ ALBUM: "beleži"
-    SONGSEARCHHISTORY || --o{ SONG: "beleži"
-    ARTISTSEARCHHISTORY || --o{ ARTIST: "beleži"
+    USER ||--o{ PLAYLIST: "ustvari"
+    USER ||--o{ PLAYHISTORY: "posluša"
+    SONG ||--o{ PLAYHISTORY: "beleži "
+    USER ||--o{ SONG: "blokira pesem"
+    USER ||--o{ ARTIST: "blokira"
+    USER ||--o{ ARTIST: "followa"
+    USER ||--o{ SONGSEARCHHISOTRY: "išče"
+    USER ||--o{ ARTISTSEARCHHISOTRY: "išče"
+    USER ||--o{ ALBUMSEARCHHISTORY: "išče"
+    USER ||--o{ SEARCHHISTORY: "išče"
+    PLAYLIST ||--o{ PLAYLISTSONGS : "vsebuje"
+    ALBUM ||--o{ ALBUMSEARCHHISTORY: "beleži"
+    SONG ||--o{ SONGSEARCHHISOTRY: "beleži"
+    ARTIST ||--o{ ARTISTSEARCHHISOTRY: "beleži"
 ```
 
 ### Playlist
 
 | Atribut | Tip | Obvezen | Opis |
 |---|---|---|---|
-| id_genre | Int | da | id |
+| id_playlist | UUID | da | id |
 | name | String | da | ime playlist |
 | shuffle | Bool | da | shuffle play,ko uporabnik hoče predvajati playlist ali se bo naključno ali v zaporedju predvajal |
 | owner | User | da | lastnik playlista |
@@ -488,13 +488,23 @@ erDiagram
 | user | User | da | Uporabnik |
 | song | Song | da | Pesem |
 
-### Album/Artist/Song-SearchHistory
+### PlaylistSongs
+
+| Atribut | Tip | Obvezen | Opis |
+|---|---|---|---|
+| playlistSongs_id | UUID | da | id |
+| order | Int | da | vrstni red pesmi v playlistu |
+| timeAdded | Date | da | kdaj je bila pesem dodana v playlist |
+| playlist | Playlist | da | Playlist |
+| song | Song | da | Pesem |
+
+### Album/Artist/Song/SearchHistory
 
 | Atribut | Tip | Obvezen | Opis |
 |---|---|---|---|
 | id | UUID | da | id |
 | date | Date | da | kdaj je bilo iskano |
-| album/text/artist | Album/String/Artist | da | ali je bila iskana pesem,pesnik ali album |
+| album/text/artist/song | Album/String/Artist/Song | da | ali je bila iskana pesem,pesnik,album oz. text |
 | user | User | da | Uporabnik |
 
 
@@ -517,7 +527,7 @@ erDiagram
 | artistSearchHistory | [Artist] | da | iskalna zgodovina uporabnika za pesnike |
 ---
 
-## 7. Zunanji vmesniki (če velja)
+## 7. Zunanji vmesniki
 
 Aplikacija ne uporablja zunanjih spletnih API-jev,ker so vsi podatki lokalni,zato razdelkov za zunanje API-je ni.Uporablja naslednje API-je naprave
 
@@ -527,12 +537,12 @@ Aplikacija ne uporablja zunanjih spletnih API-jev,ker so vsi podatki lokalni,zat
 
 | API | Dovoljenje | Za kaj |
 |---|---|---|
-| LocalAuthentication | NSFaceDUsageDescription | Prijava s FaceID(US-03) |
+| LocalAuthentication | NSFaceIDUsageDescription | Prijava s FaceID(US-03) |
 | AVFoundation(AvPlayer,AVAudioSession) | Brez posebnega dovoljenja | Predvajanje zvoka,predvajanje v ozadju,izhod prek bluetooth slušalk(US-05,US-10) |
 | MediaPlayer(MPRemoteCommandCenter,MPNowPlayingInfoCenter) | Brez dovoljenja | Nadzor predvajanja na zaklepaju in in slušalk,prikaz naslova in časa na zaklepaju(US-10) |
 
 
-**Napake:** ker aplikacija ne komunicira z omrežje napak 4xx/5xx ni.Napake API-jev naprave so obdelane v scenarijih zgodb:zavrnjeno ali neuspešno FaceID pri US-03,manjkajoča zvočna datoteka pri US-05
+**Napake:** ker aplikacija ne komunicira z omrežje napak, 4xx/5xx ni.Napake API-jev naprave so obdelane v scenarijih zgodb:zavrnjeno ali neuspešno FaceID pri US-03,manjkajoča zvočna datoteka pri US-05
 ---
 
 ## 8. Dinamika
@@ -620,8 +630,8 @@ Primer: dogodki v bazi pesem A*3,pesem B*1,pesem C*1.Rezultat:A(3 -predvajanja),
 | US-03 | Must | Prijava/Registracija,profil | ročni test po scenarijih| narejeno |
 | US-04 | Must | Iskalnik,Knjižnica |ročni test po scenarijih | narejeno |
 | US-05 | Must | Predvajalnik |ročni test po scenarijih | narejeno |
-| US-06 | Should | Queue,Predvajalnik,Podrobnost playlist | ročni test po scenarijih | narejeno |
-| US-07 | Must | Statisika | ročni test po scenarijih |narejeno |
+| US-06 | Should | Queue,Predvajalnik,Podrobnost playlista | ročni test po scenarijih | narejeno |
+| US-07 | Must | Statistika | ročni test po scenarijih |narejeno |
 | US-08 | Must | Profil/Nastavitve in plan | ročni test po scenarijih | narejeno |
 | US-09 | Could | Predvajalnik | ročni test po scenarijih | narejeno |
 | US-10 | Must | Predvajalnik,Queue | ročni test po scenarijih | narejeno |
@@ -638,7 +648,6 @@ Primer: dogodki v bazi pesem A*3,pesem B*1,pesem C*1.Rezultat:A(3 -predvajanja),
 | 1.0 | 11.12.2026 | Prva različica |
 | 1.1 | 12.12.2026 | Druga različica |
 | 1.2 | 13.12.2026 | Tretja različica |
-| 1.3 | 14.12.2026 | Četrta različica |
-| 1.4 | 15.12.2026 | Končna različica |
+| 1.3 | 14.12.2026 | Končna različica |
 
 ---

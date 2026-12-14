@@ -59,6 +59,7 @@ struct musicApp: App {
     let container: ModelContainer
     @StateObject private var authManager:AuthManager
     @StateObject private var audioManager: AudioPlayerManager
+    @StateObject private var network = NetworkMonitor()
 
     init() {
         do {
@@ -137,6 +138,8 @@ struct musicApp: App {
                     
                     .environmentObject(audioManager)
                     .environmentObject(authManager)
+                .environmentObject(network)
+                
                     
                     
             }

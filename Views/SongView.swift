@@ -231,6 +231,8 @@ struct SongViewPlaying:View {
                     Button(action: {
                         audioManager.togglePlayPause()
                         audioManager.playNext()
+                        audioManager.skips += 1
+                        audioManager.updateNavigationButtons()
                         if let next = audioManager.currentSong {
                             if navPath.count > 1 {
                                 navPath.removeLast(navPath.count - 1)

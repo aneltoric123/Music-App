@@ -108,9 +108,7 @@ struct MiniPlayerView: View {
                         Button(action: {
                             audioPlayer.playNext()
                             audioPlayer.skips += 1
-            
-                            if(authManager.currentUser?.plan == "Free"){
-                            }
+                            audioPlayer.updateNavigationButtons()
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         }) {
                             Image(systemName: "forward.fill")

@@ -13,6 +13,7 @@ class AudioPlayerManager: ObservableObject {
         var showMiniPlayer:Bool
         var showingMiniPlayerBottom:Bool
         var currentTime:TimeInterval
+        var date: Date
         var skips:Int
     }
     @Published var currentSong: Song?
@@ -45,7 +46,6 @@ class AudioPlayerManager: ObservableObject {
     var playlistTitle: String = ""
     var currentIndex: Int = 0
     var isPlaylistShuffled: Bool = false
-    @State private var currentDay = Calendar.current.startOfDay(for: Date())
     private static let queueKey = "saveQueue"
     private var saveTask: Task<Void, Never>?
     private var isRestoring = false
@@ -57,22 +57,8 @@ class AudioPlayerManager: ObservableObject {
     
     private func snapShot() -> QueueSnapshot{
         
-        QueueSnapshot(currentSong: currentSong!.id_song, playlist: playlist.map(\.id_song), playlistTitle: playlistTitle, currentIndex: currentIndex, showMiniPlayer: isShowingMiniPlayer, showingMiniPlayerBottom: isShowingMiniPlayerBottom, currentTime: currentTime,skips:resetSkips())
+        QueueSnapshot(currentSong: currentSong!.id_song, playlist: playlist.map(\.id_song), playlistTitle: playlistTitle, currentIndex: currentIndex, showMiniPlayer: isShowingMiniPlayer, showingMiniPlayerBottom: isShowingMiniPlayerBottom, currentTime: currentTime,date:Calendar.current.startOfDay(for: Date()),skips:skips)
         
-    }
-    func resetSkips() -> Int{
-        let today = Calendar.current.startOfDay(for: Date())
-        if today != currentDay{
-            currentDay = today
-            skips = 0
-            print(skips)
-            return 0
-        }
-        else{
-            print(skips)
-            return skips
-        }
-       
     }
     func saveNow(){
         saveTask?.cancel()
@@ -117,7 +103,8 @@ class AudioPlayerManager: ObservableObject {
         playlist = ordered
         playlistTitle = snap.playlistTitle
         currentIndex = snap.currentIndex
-        skips = snap.skips
+        let today = Calendar.current.startOfDay(for: Date())
+        skips = Calendar.current.isDate(snap.date, inSameDayAs: today) ? snap.skips : 0
         
         isShowingMiniPlayer = snap.showMiniPlayer
         isShowingMiniPlayerBottom = snap.showingMiniPlayerBottom
@@ -516,6 +503,7 @@ class AudioPlayerManager: ObservableObject {
     }
     
     func playNext() {
+        if skips >= 20 && authManager?.currentUser?.plan == "Free" { return }
         guard currentIndex + 1 < playlist.count else { return }
         
         currentIndex += 1

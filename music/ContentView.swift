@@ -20,8 +20,10 @@ struct ContentView: View {
     
     @EnvironmentObject var audioManager: AudioPlayerManager
     @EnvironmentObject var authManager: AuthManager
+    @EnvironmentObject var networkManager: NetworkMonitor
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @State var notOnline:Bool = false
     @State private var navPath = NavigationPath()
     @State private var currentDay = Calendar.current.startOfDay(for: Date())
     var likedSongsPlaylist:Playlist { authManager.likedSongsPlaylist!
@@ -29,6 +31,8 @@ struct ContentView: View {
     var likedSongs:[Song] {likedSongsPlaylist.songs}
     @Query var allSongs:[Song]
     var body: some View {
+       
+       
         NavigationStack(path: $navPath){
             
             TabView {
@@ -80,8 +84,27 @@ struct ContentView: View {
                 }
                 if phase != .active && audioManager.currentSong != nil { audioManager.saveNow() }
                 
-            }.onAppear{
+            }
+            .onChange(of: networkManager.isOnline){
+                if(!networkManager.isOnline && authManager.currentUser?.plan != "Tier 3"){
+                    notOnline = true
+                }
+                else{
+                    notOnline = false
+                }
+            }
+            .onChange(of: authManager.currentUser?.plan){
+                if(!networkManager.isOnline && authManager.currentUser?.plan != "Tier 3"){
+                    notOnline = true
+                }
+                else{
+                    notOnline = false
+                }
+            }
+            .onAppear{
                 resetSkips()
+            }.sheet(isPresented:$notOnline){
+                Text("Error:No internet connection.Please connect to Wifi or Mobile Data to continue using app.").padding().interactiveDismissDisabled().presentationDetents([.large])
             }
             
             

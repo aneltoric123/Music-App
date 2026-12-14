@@ -157,7 +157,7 @@ struct QueueView: View {
                                     isSelected: selectedIndices.contains(item.index),
                                     isEditMode: isEditMode, selectedIndices: $selectedIndices,
                                     navPath: $navPath,
-                                    onTap: { playSongAt(index: item.index) },
+                                    onTap: { audioManager.skips > 20 && authManager.currentUser?.plan == "Free" ?  () :  playSongAt(index: item.index);audioManager.skips += 1},
                                     onLongPress: { toggleEditMode(for: item.index) },
                                     onToggleSelect: { toggleSelection(for: item.index) }
                                 )
@@ -230,11 +230,13 @@ struct QueueView: View {
                         
                         Button {
                             audioManager.playNext()
+                            audioManager.skips += 1
+                            audioManager.updateNavigationButtons()
                         } label: {
                             Image(systemName: "forward.fill")
                                 .tint(audioManager.currentIndex + 1 != audioManager.playlist.count && !(authManager.currentUser?.plan == "Free" && audioManager.skips > 20) ? .white : .gray)
-                                .disabled(audioManager.currentIndex + 1 == audioManager.playlist.count || (authManager.currentUser?.plan == "Free" && audioManager.skips > 20))
-                        }
+                                
+                        }.disabled(audioManager.currentIndex + 1 == audioManager.playlist.count || (authManager.currentUser?.plan == "Free" && audioManager.skips > 20))
                         
                         Spacer()
                     }
