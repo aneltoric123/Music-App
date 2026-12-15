@@ -1,15 +1,6 @@
 {
-  "originHash" : "5cb0525823673de3cf218ae3cf518d2939505a2074cb2c4ab01f5165f622a6d7",
+  "originHash" : "55cf6b55824512bbc66d8e8bfb0901967e5d6f27d07fbb7b1cea23c338b2e03c",
   "pins" : [
-    {
-      "identity" : "identity-ios-mediapipe",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/stripe/identity-ios-mediapipe",
-      "state" : {
-        "revision" : "66147f847d308460cb4827fc1f05fa99fc201836",
-        "version" : "1.0.0"
-      }
-    },
     {
       "identity" : "postgres-nio",
       "kind" : "remoteSourceControl",

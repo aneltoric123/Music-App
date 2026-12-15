@@ -20,8 +20,8 @@ import SwiftData
 struct SongSearchView: View {
     @EnvironmentObject var audioManager: AudioPlayerManager
     @EnvironmentObject var authManager: AuthManager
-    var user : User
-    { authManager.currentUser!}
+    var user : User?
+    { authManager.currentUser}
     let onLike: () -> Void
     var song: Song
     var likedSongsPlaylist: Playlist
@@ -29,9 +29,9 @@ struct SongSearchView: View {
     
     @Query(sort: \SongSearchHistory.date,order: .reverse) private var searches: [SongSearchHistory]
     private var isBlocked: Bool {
-        user.blockedSongs.contains { $0.id == song.id } ||
+        user?.blockedSongs.contains { $0.id == song.id } ?? false ||
         song.artists.contains { a in
-            user.blockedArtists.contains { $0.id == a.id }
+            user?.blockedArtists.contains { $0.id == a.id } ?? false
         }
     }
     @Environment(\.modelContext) private var context
@@ -100,7 +100,7 @@ struct SongSearchView: View {
                     Label("Add to playlist", systemImage: "plus.circle")
                 }
                
-                if(!user.blockedSongs.contains(where: {$0.id == song.id})){
+                if(!(user?.blockedSongs.contains(where: {$0.id == song.id}) ?? true)){
                     Button("Block song", systemImage: "play.slash.fill", action: {
                         hideSong(isBlocked: false
                     )}
@@ -137,10 +137,10 @@ struct SongSearchView: View {
                    if audioManager.currentSong?.id == song.id {
                        audioManager.playNext()
                    }
-            user.blockedSongs.append(song)
+            user?.blockedSongs.append(song)
         }
         else{
-            user.blockedSongs.removeAll{
+            user?.blockedSongs.removeAll{
                 $0.id == song.id
             }
         }
@@ -165,7 +165,7 @@ struct SongSearchView: View {
             context.delete(exists)
         }
         let value:SongSearchHistory = SongSearchHistory(song: song,user: authManager.currentUser!)
-        user.songSearchHistory.append(value)
+        user?.songSearchHistory.append(value)
 
         do{
             try context.save()

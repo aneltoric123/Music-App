@@ -125,23 +125,27 @@ struct RegisterView:View {
                                 status = "Please fill out all fields"
                                 
                             }
-                            else if users.contains(where: {$0.username == user}){
+                            else if (pass != pass2){
+                                status = "Passwords don't match"
+                            }
+                           else  if users.contains(where: {$0.username == user}){
                                 status = "Username taken"
                                 
                             }
-                            let salt = UUID().uuidString
-                            let hash = PasswordHasher.hash(
-                                salt + pass
-                            )
-                            let newUser = User(username: user, password: hash,salt:salt)
-                            let likedSongPlaylist = Playlist(name: "Liked Songs",owner:newUser)
-                            context.insert(likedSongPlaylist)
-                            context.insert(newUser)
-                            
-                            try? context.save()
-                            
-                            auth.login(username: user, password: pass)
-                            
+                            else{
+                                let salt = UUID().uuidString
+                                let hash = PasswordHasher.hash(
+                                    salt + pass
+                                )
+                                let newUser = User(username: user, password: hash,salt:salt)
+                                let likedSongPlaylist = Playlist(name: "Liked Songs",owner:newUser)
+                                context.insert(likedSongPlaylist)
+                                context.insert(newUser)
+                                
+                                try? context.save()
+                                
+                                auth.login(username: user, password: pass)
+                            }
                             
                             
                         }

@@ -37,11 +37,11 @@ struct ContentView: View {
         NavigationStack(path: $navPath){
             
             TabView {
-                HomeView(navPath: $navPath).tabItem{
+                HomeView(navPath: $navPath,songs:songs).tabItem{
                     Label("Home",systemImage: "house")
                     
                 }
-                SearchView().tabItem{
+                SearchView(songs:songs).tabItem{
                     Label("Search",systemImage: "magnifyingglass")
                 }
                 LibraryView().tabItem{
@@ -55,11 +55,14 @@ struct ContentView: View {
                 if allSongs.isEmpty {
                     importData(context: context)
                     songs = generateSongs()
+                    audioManager.songs = songs
                 }
                 else{
                     
                     deleterepeatArtists()
                 }
+                songs = generateSongs()
+                audioManager.songs = songs
                 
             }
             .navigationDestination(for: Route.self) { route in
@@ -101,7 +104,10 @@ struct ContentView: View {
                 else{
                     notOnline = false
                 }
-                songs = generateSongs()
+                if(authManager.currentUser != nil){
+                    songs = generateSongs()
+                    audioManager.songs = songs
+                }
             }
             .onAppear{
                 resetSkips()

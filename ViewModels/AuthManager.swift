@@ -9,6 +9,7 @@ final class AuthManager: ObservableObject {
     @Published var isLoggedIn = false
     @Published var isUnlocked = false
     @Published var currentUser: User?
+    @Published var showUnlockFallback: Bool = false
     @Published var likedSongsPlaylist: Playlist?
     @AppStorage("username") var username: String = ""
     weak var audioManager:AudioPlayerManager?
@@ -64,8 +65,10 @@ final class AuthManager: ObservableObject {
                 self.username = username
                 self.currentUser = user
                 loadLikedSongs()
+                
                 self.isLoggedIn = true
                 authenticateWithFaceID()
+                audioManager?.loadSkipsForCurrentUser()
 
             } catch {
                 print("Login error:", error)
@@ -73,11 +76,15 @@ final class AuthManager: ObservableObject {
         }
 
     func logout() {
+        if(audioManager?.currentSong != nil){
+            audioManager!.saveNow()
+            audioManager!.stopQueue()
+        }
         deleteToken()
-
         isLoggedIn = false
         isUnlocked = false
         username = ""
+        currentUser = nil
     }
 
 
@@ -99,6 +106,8 @@ final class AuthManager: ObservableObject {
                 isLoggedIn = true
 
                 authenticateWithFaceID()
+                audioManager?.restoreQueueIfNeeded()
+                audioManager?.loadSkipsForCurrentUser()
             } else {
                 logout()
             }
@@ -112,29 +121,29 @@ final class AuthManager: ObservableObject {
 
 
     func authenticateWithFaceID() {
-
         let context = LAContext()
         var error: NSError?
 
-        if context.canEvaluatePolicy(
-            .deviceOwnerAuthenticationWithBiometrics,
-            error: &error
-        ) {
-
+        if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
             context.evaluatePolicy(
-                .deviceOwnerAuthenticationWithBiometrics,
+                .deviceOwnerAuthentication,
                 localizedReason: "Unlock your music"
             ) { success, _ in
-
                 DispatchQueue.main.async {
-                    self.isUnlocked = success
+                    if success {
+                        self.isUnlocked = true
+                    } else {
+                
+                        self.showUnlockFallback = true
+                    }
                 }
             }
-
         } else {
-            isUnlocked = true
+           
+            isLoggedIn = false
         }
     }
+
 
 
     private func saveToken(_ token: String) {

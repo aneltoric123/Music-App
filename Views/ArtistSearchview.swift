@@ -85,6 +85,7 @@ struct ArtistSearchView: View {
                 
                 
                 Menu {
+                    
                     if !user.followedArtists.contains(where: { $0.id == artist.id }) {
                         Button("Follow artist", systemImage: "person.fill.checkmark", action: followArtist)
                     } else {

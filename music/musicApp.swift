@@ -127,8 +127,17 @@ struct musicApp: App {
         WindowGroup {
 
             if authManager.isLoggedIn && !authManager.isUnlocked {
-                ProgressView("Unlocking...")
+                VStack(spacing: 16) {
+                    if authManager.showUnlockFallback {
+                        Text("Odklepanje ni uspelo.")
+                        Button("Poskusi znova") { authManager.authenticateWithFaceID() }
+                        Button("Odjavi se") { authManager.logout() }
+                    } else {
+                        ProgressView("Unlocking...")
+                    }
+                }
             }
+
             else if authManager.isLoggedIn && authManager.isUnlocked{
                 
                 ContentView()

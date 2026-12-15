@@ -115,17 +115,19 @@ struct SongViewPlaying:View {
                                 Label("Like song", systemImage: "heart")
                             }
                         }
-                        Section("Artists"){
-                            ForEach(song.artists){ artist in
-                                NavigationLink(destination:NewArtist(artist: artist )){
-                                    Label("\(artist.name)",systemImage:"person.text.rectangle.fill")
+                        if(authManager.currentUser?.plan == "Tier 3"){
+                            Section("Artists"){
+                                ForEach(song.artists){ artist in
+                                    NavigationLink(destination:NewArtist(artist: artist )){
+                                        Label("\(artist.name)",systemImage:"person.text.rectangle.fill")
+                                    }
                                 }
                             }
-                        }
-                        Section("Album"){
-                            if(song.album != nil && song.album!.name != "Single"){
-                                NavigationLink(destination: AlbumView(album: song.album!, isSearch: false)){
-                                    Label("\(song.album!.name)",systemImage:"list.bullet.rectangle.fill")
+                            Section("Album"){
+                                if(song.album != nil && song.album!.name != "Single"){
+                                    NavigationLink(destination: AlbumView(album: song.album!, isSearch: false)){
+                                        Label("\(song.album!.name)",systemImage:"list.bullet.rectangle.fill")
+                                    }
                                 }
                             }
                         }
@@ -406,17 +408,19 @@ struct SongViewViewing:View {
                                 Label("Like song", systemImage: "heart")
                             }
                         }
-                        Section("Artists"){
-                            ForEach(song.artists){ artist in
-                                NavigationLink(destination:NewArtist(artist: artist)){
-                                    Label("\(artist.name)",systemImage:"person.text.rectangle.fill")
+                        if(authManager.currentUser?.plan == "Tier"){
+                            Section("Artists"){
+                                ForEach(song.artists){ artist in
+                                    NavigationLink(destination:NewArtist(artist: artist)){
+                                        Label("\(artist.name)",systemImage:"person.text.rectangle.fill")
+                                    }
                                 }
                             }
-                        }
-                        Section("Album"){
-                            if(song.album != nil && song.album!.name != "Single"){
-                                NavigationLink(destination:AlbumView(album: song.album!, isSearch: false)){
-                                    Label("\(song.album!.name)",systemImage:"list.bullet.rectangle.fill")
+                            Section("Album"){
+                                if(song.album != nil && song.album!.name != "Single"){
+                                    NavigationLink(destination:AlbumView(album: song.album!, isSearch: false)){
+                                        Label("\(song.album!.name)",systemImage:"list.bullet.rectangle.fill")
+                                    }
                                 }
                             }
                         }

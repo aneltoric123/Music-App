@@ -8,12 +8,16 @@
 import SwiftUI
 import SwiftData
 import Foundation
+import StripePaymentSheet
+import StripeCore
 
 struct SettingsView:View{
     @EnvironmentObject var authManager: AuthManager
     @EnvironmentObject var audioManager:AudioPlayerManager
     @State private var showingImporter:Bool = false
     @State private var showingImporterCover:Bool = false
+   
+    
     var faceIDEnabled = true
     var body: some View{
         ZStack{
@@ -213,6 +217,7 @@ struct SubscriptionsView:View {
     @State private var showInfoTier3:Bool = false
     @EnvironmentObject var authManager:AuthManager
     @EnvironmentObject var audioManager:AudioPlayerManager
+    @State private var paymentError: String?
     private var currentPlan: String {
        authManager.currentUser?.plan ?? "free"
        
@@ -279,7 +284,14 @@ struct SubscriptionsView:View {
             audioManager.isShowingMiniPlayerBottom = true
             audioManager.isShowingMiniPlayer = false
         }
-        
+        .alert("Payment failed", isPresented: .init(
+            get: { paymentError != nil },
+            set: { if !$0 { paymentError = nil } }
+        )) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(paymentError ?? "")
+        }
         
     }
     private func tierView(_ tier: String) -> some View{
@@ -304,8 +316,9 @@ struct SubscriptionsView:View {
             
             Button
             {
-                setPlan(tier)
-                audioManager.updateNavigationButtons()
+                fetchPaymentIntent(for:tier)
+                
+                
             }
             label:
             {
@@ -325,6 +338,50 @@ struct SubscriptionsView:View {
                     )
             }
         }.buttonStyle(.plain).padding(5)
+    }
+    private func fetchPaymentIntent(for tier: String) {
+        guard var components = URLComponents(string: "http://192.168.0.12:4242/create-payment-intent") else { return }
+        components.queryItems = [URLQueryItem(name: "tier", value: tier)]
+        guard let url = components.url else { return }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            guard let data,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: String],
+                  let clientSecret = json["clientSecret"] else {
+                DispatchQueue.main.async {
+                           paymentError = error?.localizedDescription ?? "Could not reach the payment server."
+                       }
+                       return
+            }
+            DispatchQueue.main.async {
+                StripeAPI.defaultPublishableKey = "pk_test_51P98XMIRXMdNvbIA4yPYifZpch92F0O77HiyH6Fd7U3IsA0wvRb7tppyifASRSEhUJ7TSJVKSSdqAOP047YBaBqf00s8AoykZV"
+                var config = PaymentSheet.Configuration()
+                config.merchantDisplayName = "Anels Music App"
+                config.allowsDelayedPaymentMethods = false
+                let sheet = PaymentSheet(paymentIntentClientSecret: clientSecret, configuration: config)
+                presentPaymentSheet(sheet, for: tier)
+            }
+        }.resume()
+    }
+
+    private func presentPaymentSheet(_ sheet: PaymentSheet, for tier: String) {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let root = scene.windows.first(where: \.isKeyWindow)?.rootViewController else { return }
+        var top = root
+        while let presented = top.presentedViewController { top = presented }
+
+        sheet.present(from: top) { result in
+            switch result {
+            case .completed:
+                setPlan(tier)
+                audioManager.updateNavigationButtons()
+            case .failed(let error):
+                paymentError = error.localizedDescription
+            case .canceled:
+                break
+            }
+        }
     }
     
     

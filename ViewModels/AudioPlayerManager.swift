@@ -15,6 +15,7 @@ class AudioPlayerManager: ObservableObject {
         var currentTime:TimeInterval
         var date: Date
         var skips:Int
+        var username:String
     }
     @Published var currentSong: Song?
     @Published var isPlaying = false
@@ -24,13 +25,14 @@ class AudioPlayerManager: ObservableObject {
     @Published var totalDuration: TimeInterval = 0
     @Published var skips:Int = 0
     weak var authManager: AuthManager?
+    private var statusObserver: NSKeyValueObservation?
     var nowPlayingInfo: [String: Any] = [:]
     private var player: AVPlayer?
     private var timeObserverToken: Any?
     private var endObserver: NSObjectProtocol?
     var isStored:Bool = false
     var context: ModelContext
-    
+    var songs:[Song] = []
     var parsedComponents: [Substring] {
         guard let song = currentSong else { return [] }
         return song.title.split(separator: " - ")
@@ -46,24 +48,31 @@ class AudioPlayerManager: ObservableObject {
     var playlistTitle: String = ""
     var currentIndex: Int = 0
     var isPlaylistShuffled: Bool = false
-    private static let queueKey = "saveQueue"
+    private  var queueKey:String{
+        "saveQueue-\(authManager?.currentUser?.username ?? "anonymous")"
+    }
     private var saveTask: Task<Void, Never>?
     private var isRestoring = false
     init(context: ModelContext) {
         self.context = context
+        
         setupRemoteControls()
         configureAudioSession()
     }
     
     private func snapShot() -> QueueSnapshot{
         
-        QueueSnapshot(currentSong: currentSong!.id_song, playlist: playlist.map(\.id_song), playlistTitle: playlistTitle, currentIndex: currentIndex, showMiniPlayer: isShowingMiniPlayer, showingMiniPlayerBottom: isShowingMiniPlayerBottom, currentTime: currentTime,date:Calendar.current.startOfDay(for: Date()),skips:skips)
+        QueueSnapshot(currentSong: currentSong!.id_song, playlist: playlist.map(\.id_song), playlistTitle: playlistTitle, currentIndex: currentIndex, showMiniPlayer: isShowingMiniPlayer, showingMiniPlayerBottom: isShowingMiniPlayerBottom, currentTime: currentTime,date:Calendar.current.startOfDay(for: Date()),skips:skips,username:authManager!.currentUser!.username)
         
     }
     func saveNow(){
+        
         saveTask?.cancel()
-        guard let data = try? JSONEncoder().encode(snapShot()) else { return }
-        UserDefaults.standard.set(data, forKey: Self.queueKey)
+        print("💾 shranjujem pod:", queueKey)
+        guard let data = try? JSONEncoder().encode(snapShot()) else {
+            print("💾 snapShot() je vrnil nil, nič ni shranjeno")
+            return }
+        UserDefaults.standard.set(data, forKey: queueKey)
     }
     private func scheduleSave(){
         guard !isRestoring else {return}
@@ -83,42 +92,44 @@ class AudioPlayerManager: ObservableObject {
     
     
     func restoreQueueIfNeeded() {
-        
+       
         guard currentSong == nil,
-              let data = UserDefaults.standard.data(forKey: Self.queueKey),
+              let data = UserDefaults.standard.data(forKey: queueKey),
               let snap = try? JSONDecoder().decode(QueueSnapshot.self, from: data),
               let firstID = snap.currentSong else { return }
-
-        isRestoring = true
-        defer { isRestoring = false }
-
-        let ids = Set(snap.playlist)
-        let fetched = (try? context.fetch(
-            FetchDescriptor<Song>(predicate: #Predicate { ids.contains($0.id_song) })
-        )) ?? []
-        let byID = Dictionary(uniqueKeysWithValues: fetched.map { ($0.id_song, $0) })
-        let ordered = snap.playlist.compactMap { byID[$0] }
-        guard !ordered.isEmpty else { return }
-
-        playlist = ordered
-        playlistTitle = snap.playlistTitle
-        currentIndex = snap.currentIndex
-        let today = Calendar.current.startOfDay(for: Date())
-        skips = Calendar.current.isDate(snap.date, inSameDayAs: today) ? snap.skips : 0
-        
-        isShowingMiniPlayer = snap.showMiniPlayer
-        isShowingMiniPlayerBottom = snap.showingMiniPlayerBottom
-
-        if let song = byID[firstID] {
+        if(authManager!.currentUser?.username == snap.username){
+            print(authManager?.currentUser?.username ?? "Doesnt work")
+            isRestoring = true
+            defer { isRestoring = false }
             
-            currentSong = song
-            configureAudioSession()
-            setupNowPlaying()
-            setupRemoteControls()
-            startPlayback(song: song)
-            togglePlayPause()
-            isPlaying = false
-            seek(to: snap.currentTime)
+            let ids = Set(snap.playlist)
+            let fetched = (try? context.fetch(
+                FetchDescriptor<Song>(predicate: #Predicate { ids.contains($0.id_song) })
+            )) ?? []
+            let byID = Dictionary(uniqueKeysWithValues: fetched.map { ($0.id_song, $0) })
+            let ordered = snap.playlist.compactMap { byID[$0] }
+            guard !ordered.isEmpty else { return }
+            
+            playlist = ordered
+            playlistTitle = snap.playlistTitle
+            currentIndex = snap.currentIndex
+            let today = Calendar.current.startOfDay(for: Date())
+            skips = Calendar.current.isDate(snap.date, inSameDayAs: today) ? snap.skips : 0
+            
+            isShowingMiniPlayer = snap.showMiniPlayer
+            isShowingMiniPlayerBottom = snap.showingMiniPlayerBottom
+            
+            if let song = byID[firstID] {
+                
+                currentSong = song
+                configureAudioSession()
+                setupNowPlaying()
+                setupRemoteControls()
+                startPlayback(song: song)
+                togglePlayPause()
+                isPlaying = false
+                seek(to: snap.currentTime)
+            }
         }
     }
 
@@ -147,18 +158,21 @@ class AudioPlayerManager: ObservableObject {
     ) {
         
         isStored = false
-        configurePlaylist(
-            song: song,
-            playlist: playlist,
-            playlistName: playlistName,
-            artist: artist,
-            isOnlySong: isOnlySong,
-            songIndex: songIndex,
-            shuffle: shuffle,
-            preserveIndex: preserveIndex
-        )
-        startPlayback(song: song)
+     
+            configurePlaylist(
+                song: song,
+                playlist: playlist,
+                playlistName: playlistName,
+                artist: artist,
+                isOnlySong: isOnlySong,
+                songIndex: songIndex,
+                shuffle: shuffle,
+                preserveIndex: preserveIndex
+            )
+            startPlayback(song: song)
+        
     }
+
     
     func setupNowPlaying() {
         guard let song = currentSong,
@@ -251,7 +265,7 @@ class AudioPlayerManager: ObservableObject {
         let blockedSongs = user.blockedSongs
         let blockedArtists = user.blockedArtists
         
-        if isOnlySong && artist == nil {
+        if  authManager?.currentUser?.plan == "Tier 3" && isOnlySong && artist == nil {
             self.playlist = [song]
             let genre_id = song.genre
             
@@ -274,6 +288,22 @@ class AudioPlayerManager: ObservableObject {
                 currentIndex = 0
             }
         }
+        else if isOnlySong && artist == nil {
+            self.playlist = [song]
+            let genre_id = song.genre
+            let blockedSongIDs = Set(blockedSongs.map(\.id))
+            let blockedArtistIDs = Set(blockedArtists.map(\.id))
+
+            let filtered = songs.filter { s in
+                s.id != song.id &&
+                s.genre == genre_id &&
+                !blockedSongIDs.contains(s.id) &&
+                !s.artists.contains { blockedArtistIDs.contains($0.id) }
+            }
+            self.playlist += Array(filtered.shuffled().prefix(250))
+            currentIndex = 0
+        }
+
         else if isOnlySong, let artist = artist {
             self.playlist = [song]
             let currentID = song.id
@@ -457,23 +487,45 @@ class AudioPlayerManager: ObservableObject {
     }
     
 
+    func loadSkipsForCurrentUser() {
+        let today = Calendar.current.startOfDay(for: Date())
+        if let data = UserDefaults.standard.data(forKey: queueKey),
+           let snap = try? JSONDecoder().decode(QueueSnapshot.self, from: data),
+           snap.username == authManager?.currentUser?.username,
+           Calendar.current.isDate(snap.date, inSameDayAs: today) {
+            skips = snap.skips
+        } else {
+            skips = 0           
+        }
+    }
 
 
 
     
     private func startPlayback(song: Song) {
-       
-        guard let url = SongFileManager.url(for: song) else {
-            print("Could not find mp3 file for: \(song.title)")
-            return
-        }
-        let item = AVPlayerItem(url: url)
+        guard let url = SongFileManager.url(for: song),
+                  FileManager.default.fileExists(atPath: url.path) else {
+                print("Manjka ali neveljavna datoteka za:", song.title)
+                playNext()
+                return
+            }
+            let item = AVPlayerItem(url: url)
 
-        if let player = player {
-            player.replaceCurrentItem(with: item)
-        } else {
-            player = AVPlayer(playerItem: item)
-        }
+            if let player = player {
+                player.replaceCurrentItem(with: item)
+            } else {
+                player = AVPlayer(playerItem: item)
+            }
+
+            statusObserver?.invalidate()
+            statusObserver = player?.currentItem?.observe(\.status, options: [.new]) { [weak self] item, _ in
+                guard item.status == .failed else { return }
+                DispatchQueue.main.async {
+                    print("Predvajanje ni uspelo:", item.error?.localizedDescription ?? "?")
+                    self?.playNext()
+                }
+            }
+    
 
         removeTimeObserver()
         setupTimeObserver()

@@ -12,25 +12,26 @@ struct HomeView: View {
     @EnvironmentObject var audioManager:AudioPlayerManager
     @EnvironmentObject var authManager: AuthManager
     @Binding var navPath: NavigationPath
+    var songs:[Song]
     var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) {
                     HeroSection()
 
-                    SectionView(title: "Recently Played") {
+                    SectionView(title: "Recently Played",songs:songs) {
                         RecentlyPlayedGrid(navPath: $navPath)
                     }
 
-                    SectionView(title: "New Releases for you") {
-                        NewSongGridFollowing(navPath: $navPath)
+                    SectionView(title: "New Releases for you",songs:songs) {
+                        NewSongGridFollowing(navPath: $navPath,songs:songs)
                     }
 
-                    SectionView(title: "New Releases") {
-                        NewSongGrid(navPath: $navPath)
+                    SectionView(title: "New Releases",songs:songs) {
+                        NewSongGrid(navPath: $navPath,songs:songs)
                     }
 
-                    SectionView(title: "Recommended for You") {
-                        SongRowGrid(navPath: $navPath)
+                    SectionView(title: "Recommended for You",songs:songs) {
+                        SongRowGrid(navPath: $navPath,songs:songs)
                     }
                 }
                 .padding()
@@ -71,11 +72,13 @@ struct HeroSection: View {
 
 struct SectionView<Content: View>: View {
     let title: String
+    var songs:[Song]
     let content: Content
-
-    init(title: String, @ViewBuilder content: () -> Content) {
+    init(title: String, songs:[Song] , @ViewBuilder content: () -> Content) {
         self.title = title
+        self.songs = songs
         self.content = content()
+        
     }
 
     var body: some View {
@@ -200,6 +203,7 @@ struct NewSongGridFollowing: View {
     var likedSongs:[Song] {likedSongsPlaylist.songs}
     @State private var showToast:Bool = false
     @State private var toastMessage:String = ""
+    var songs:[Song]
     var body: some View {
         VStack {
             if isLoading {
@@ -239,10 +243,18 @@ struct NewSongGridFollowing: View {
             guard let followedArtists = authManager.currentUser?.followedArtists else {
                 return []
             }
-
-            return allSongs.filter { song in
-                song.artists.contains { artist in
-                    followedArtists.contains(artist)
+            if(authManager.currentUser?.plan != "Tier 3"){
+                return songs.filter { song in
+                    song.artists.contains { artist in
+                        followedArtists.contains(artist)
+                    }
+                }
+            }
+            else{
+                return allSongs.filter { song in
+                    song.artists.contains { artist in
+                        followedArtists.contains(artist)
+                    }
                 }
             }
         }
@@ -266,6 +278,7 @@ struct NewSongGrid: View {
     @Binding var navPath: NavigationPath
     @State private var showToast:Bool = false
     @State private var toastMessage:String = ""
+    var songs:[Song]
     var body: some View {
         VStack {
             if isLoading {
@@ -302,44 +315,29 @@ struct NewSongGrid: View {
     private func fetchLatestSongs() {
         isLoading = true
         errorMessage = nil
-
-        var descriptor = FetchDescriptor<Song>(
-            sortBy: [SortDescriptor(\Song.id_song, order: .reverse)]
-        )
-        descriptor.fetchLimit = 20
-
-        do {
-            latestSongs = try context.fetch(descriptor)
+        if(authManager.currentUser?.plan == "Tier 3"){
+            var descriptor = FetchDescriptor<Song>(
+                sortBy: [SortDescriptor(\Song.id_song, order: .reverse)]
+            )
+            descriptor.fetchLimit = 20
             
-            if latestSongs.isEmpty {
+            do {
+                latestSongs = try context.fetch(descriptor)
+                if latestSongs.isEmpty {
+                    
+                }
+            } catch {
+                errorMessage = error.localizedDescription
                 
             }
-        } catch {
-            errorMessage = error.localizedDescription
-          
+        }
+        else{
+            latestSongs = Array(songs.sorted(by: {$0.id_song < $1.id_song}).prefix(20))
         }
 
         isLoading = false
     }
-    private func fetchLatestSongsFollowing() {
-        isLoading = true
-        errorMessage = nil
-
-        var artistFollowingSongs: [Song] {
-            guard let followedArtists = authManager.currentUser?.followedArtists else {
-                return []
-            }
-
-            return allSongs.filter { song in
-                song.artists.contains { artist in
-                    followedArtists.contains(artist)
-                }
-            }
-        }
-        let sorted = artistFollowingSongs.sorted{ $0.id_song > $1.id_song}
-        latestSongs = sorted
-        isLoading = false
-    }
+    
 }
 
 
@@ -356,6 +354,7 @@ struct SongRowGrid: View {
     var likedSongs:[Song] {likedSongsPlaylist.songs}
     @State private var showToast:Bool = false
     @State private var toastMessage:String = ""
+    var songs: [Song ]
     var body: some View {
         VStack {
             if isLoading {
@@ -390,22 +389,26 @@ struct SongRowGrid: View {
     private func fetchRecommendedSongs() {
         isLoading = true
         errorMessage = nil
-
-        do {
-            let descriptor = FetchDescriptor<Song>()
-            let allSongs = try context.fetch(descriptor)
-            let recSongs = allSongs.prefix(20)
-
-            if allSongs.isEmpty {
-               
-                recommendedSongs = []
-            } else {
-                recommendedSongs = Array(recSongs)
-               
+        if(authManager.currentUser?.plan == "Tier 3"){
+            do {
+                let descriptor = FetchDescriptor<Song>()
+                let allSongs = try context.fetch(descriptor)
+                let recSongs = allSongs.prefix(20)
+                
+                if allSongs.isEmpty {
+                    
+                    recommendedSongs = []
+                } else {
+                    recommendedSongs = Array(recSongs)
+                    
+                }
+            } catch {
+                errorMessage = error.localizedDescription
+                
             }
-        } catch {
-            errorMessage = error.localizedDescription
-           
+        }
+        else{
+            recommendedSongs = Array(songs.shuffled().prefix(20))
         }
 
         isLoading = false

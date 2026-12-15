@@ -6,6 +6,10 @@
 	objectVersion = 100;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		1FBCE8DD30D11E85002A960F /* StripePaymentSheet in Frameworks */ = {isa = PBXBuildFile; productRef = 1FBCE8DC30D11E85002A960F /* StripePaymentSheet */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		1F5081E22F4B8BC200D5F691 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -118,6 +122,7 @@
 		1F5081CF2F4B8BC000D5F691 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				1FBCE8DD30D11E85002A960F /* StripePaymentSheet in Frameworks */,
 			);
 		};
 		1F5081DE2F4B8BC200D5F691 /* Frameworks */ = {
@@ -144,6 +149,7 @@
 				1F5081D42F4B8BC000D5F691 /* music */,
 				1F5081E42F4B8BC200D5F691 /* musicTests */,
 				1F5081EE2F4B8BC200D5F691 /* musicUITests */,
+				1FBCE8DB30D11E85002A960F /* Frameworks */,
 				1F5081D32F4B8BC000D5F691 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -156,6 +162,13 @@
 				1F5081EB2F4B8BC200D5F691 /* musicUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		1FBCE8DB30D11E85002A960F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -193,6 +206,9 @@
 				1FEA48662F4F8FEB0099DBAF /* Models */,
 			);
 			name = music;
+			packageProductDependencies = (
+				1FBCE8DC30D11E85002A960F /* StripePaymentSheet */,
+			);
 			productName = music;
 			productReference = 1F5081D22F4B8BC000D5F691 /* music.app */;
 			productType = "com.apple.product-type.application";
@@ -274,6 +290,7 @@
 			packageReferences = (
 				1F9632592F506DDA006DF16E /* XCRemoteSwiftPackageReference "postgres-nio" */,
 				1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */,
+				1FBCE8DA30D11E70002A960F /* XCLocalSwiftPackageReference "../music" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1F5081D32F4B8BC000D5F691 /* Products */;
@@ -515,6 +532,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = music/Info.plist;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connects to my local dev server";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -551,6 +569,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = music/Info.plist;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connects to my local dev server";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -695,6 +714,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		1FBCE8DA30D11E70002A960F /* XCLocalSwiftPackageReference "../music" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../music;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		1F9632592F506DDA006DF16E /* XCRemoteSwiftPackageReference "postgres-nio" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -772,6 +798,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
 			productName = StripePaymentsUI;
+		};
+		1FBCE8DC30D11E85002A960F /* StripePaymentSheet */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9AA1CC30C1594D00C81AE1 /* XCRemoteSwiftPackageReference "stripe-ios-spm" */;
+			productName = StripePaymentSheet;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

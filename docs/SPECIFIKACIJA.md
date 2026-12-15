@@ -78,7 +78,7 @@ Scenario: Uspešno ustvarimo playlist
   Then Playlist se pojavi v uporabnikovi knjižnici in ima 0 pesmi
 
 Scenario: Uporabnik ne vnese imena
-  Given privaljen uporabnik na zaslonu Knjižnica
+  Given prijavljen uporabnik na zaslonu Knjižnica
   When Uporabnik tapne "Create new playlist" in ne vnese imena in potrdi
   Then se playlista se ne ustvari in Aplikacije izpiše "Vnesi ime"
 ```
@@ -96,7 +96,7 @@ Scenario: Uspešno ustvarimo profil
   Then se račun shrani in uporabnik se prijavi v aplikacijo
 
 Scenario: Uporabnik ne vnese enakih gesel
-  Given Uporabik se hoče registrirati
+  Given Uporabnik se hoče registrirati
   When Uporabnik vnese dva različna gesla
   Then Račun/Profile se ne ustvari in izpiše,da se gesli ne ujemata
 ```
@@ -163,7 +163,7 @@ Scenario: Odstranitev pesmi iz queue
 Scenario: Queue prazen
   Given  uporabnik je na zadnji pesmi v queue,naslednje ni
   When  uporabnik odpre "view" za queue
-  Then uporabnik ne more nič storiti
+  Then aplikacija izpiše prazen queue in po koncu pesmi ustavi predvajanje
  ``` 
  ### US-07: Poslušalna statistika
 
@@ -199,7 +199,7 @@ Scenario: Neuspešna sprememba plana
  ``` 
   ### US-09: Uporaba brez interneta
 
-**Kot** uporabnik **želim** imeti možnost uporabe aplikacije brez internet **da** lahko zmanjšam porabo mobilnih podatkov
+**Kot** uporabnik **želim** imeti možnost uporabe aplikacije brez interneta **da** lahko zmanjšam porabo mobilnih podatkov
 **Prioriteta:** Could
 
 ```gherkin
@@ -248,7 +248,7 @@ Scenario: Odstranimo označitev priljubljenega pesnika
 
 ### Won't (zavestno izpuščeno)
 
-- Wrapped: Letni povzetek poslušanja ni v tej različici;statisika pokriva le dosedanje poslušanje v aplikaciji
+- Wrapped: Letni povzetek poslušanja ni v tej različici;statistika pokriva le dosedanje poslušanje v aplikaciji
 - Zaslužek denarja: plana Free in Tier naročnine so samo simulirane znotraj aplikacije;pravega plačilna sistema ni.
 
 ---
@@ -271,8 +271,8 @@ Scenario: Odstranimo označitev priljubljenega pesnika
 | Podatek ali dovoljenje | Zakaj ga potrebujemo | Kdaj ga zahtevamo | Kje je shranjen |
 |---|---|
 | Uporabniško ime| Omogoča povezovanje uporabnika z določenimi podatki |Zahtevamo,ko dostopamo do točnih podatkov od uporabnika(playlist,statisika,zgodovina ipd.) | Znotraj aplikacije(Environment Object AuthManager) |
-|FaceID|Za prijavo v aplikacija|Da dokažemo ali je to res praivlni uporabnik(Avtentikacija)| Znotraj Aplikacije  (Environment Object AuthManager)|
-|Podatki o poslušanju| Za prikaz statisike poslušanja | Vsakiš ko uporabnik želi pogledati svojo poslušalno statistiko | Loklano na napravi,SwiftData|
+|FaceID|Za prijavo v aplikacija|Da dokažemo ali je to res pravilni uporabnik(Avtentikacija)| Znotraj Aplikacije  (Environment Object AuthManager)|
+|Podatki o poslušanju| Za prikaz statisike poslušanja | Vsakič ko uporabnik želi pogledati svojo poslušalno statistiko | Lokalno na napravi,SwiftData|
 
 ---
 
@@ -312,55 +312,59 @@ Uporabnik vnese uporabniško in geslo ter se registrira ali prijavi;ob naslednji
 
 #### Knjižnica
 
-![Knjižnica](img/IMG_1660.png)
+<img src="img/IMG_1660.png" width="300" alt="Knjižnica">
 
 Knjižnica uporabnika: seznam playlistov uporabnika,gumb nov playlist,"following artists",iskalnik v knjižnici  ter še zavihki na dnu zaslona.
 **Pokriva:**US-04,US-05,US-11
 
 ### Homepage
-![Homepage](img/IMG_1664.png)
+
+<img src="img/IMG_1664.png" width="300" alt="Homepage">
 
 Uporabnik domača stran,vidi nove pesmi,nove pesmi najljubših artistov,priporočene pesmi ter še ostale stvari **Pokriva:** US-05
 
 ### AddSongPlaylist
-![AddSongPlaylist](img/IMG_1665.png)
 
-Uporabnik lahko vidi vse playliste in lahko doda pesem v kateregakoli od njih(lahko tudi več kot 1),ter še lahko ustvari playlist in se bom avtomatsko dodala v playlist **Pokriva:** US-01,US-11
+<img src="img/IMG_1665.png" width="300" alt="AddSongPlaylist">
+
+Uporabnik lahko vidi vse playliste in lahko doda pesem v kateregakoli od njih(lahko tudi več kot 1),ter še lahko ustvari playlist in se bo avtomatsko dodala v playlist **Pokriva:** US-01,US-11
 
 ### Poslušalna statistika
 
-![Poslušalna statistika](img/IMG_1662.png)
+<img src="img/IMG_1662.png" width="300" alt="Poslušalna statistika">
 
 Uporabnik ima pregled na svoje najbolj poslušane pesmi/pesnike v določenem časovnem obdobju(1D,7D,30D,ALLTime) **Pokriva:** US-07
 
 
 ### Iskalnik
 
-![Iskalnik](img/IMG_1663.png)
+<img src="img/IMG_1663.png" width="300" alt="Iskalnik">
 
 Uporabnik vnese nek niz in aplikacija mu vrne artiste,albume,pesmi ki ustrezajo na začetku ima tudi svojo iskalno zgodovino **Pokriva:** US-04
 
 
 ### Playlist
 
-![Playlist](img/IMG_1671.png)
+<img src="img/IMG_1671.png" width="300" alt="Playlist">
 
 Uporabnik lahko vidi vse podrobnosti o playlistu ime,število pesmi,vrstni red pesmi ter še lahko "shuffle" play in začne predvajati playlist **Pokriva:** US-01,US-05
 ### Queue
 
-![Queue](img/IMG_1668.png)
+
+<img src="img/IMG_1668.png" width="300" alt="Queue">
 
 Uporabnik lahko vidi vse podrobnosti o queue trenutni vrstni red pesmi,vse pesmi,lahko jih odstrani,doda v playlist **Pokriva:** US-05,US-06
 ### Album
 
-![Album](img/IMG_1667.png)
+<img src="img/IMG_1667.png" width="300" alt="Album">
 
 Uporabnik lahko vidi vse podrobnosti o albumu ime,število pesmi,vrstni red pesmi,pesniki ter še lahko "shuffle" play in začne predvajati album **Pokriva:** US-04
 
 ### Artist
-![Artist](img/IMG_1666.png)
 
-Uporabnik lahko vidi vse podrobnosti o artistu ime,število pesmi,featuri,albumiv in začne predvajati vse pesmi pesnika **Pokriva:** US-04
+<img src="img/IMG_1666.png" width="300" alt="Artist">
+
+Uporabnik lahko vidi vse podrobnosti o artistu ime,število pesmi,featuri,albumi in začne predvajati vse pesmi pesnika **Pokriva:** US-04
 
 ---
 
@@ -474,7 +478,7 @@ erDiagram
 | filepath | String | da | pot do datoteke |
 | genre | Genre | ne | Žanr od pesmi |
 | album | Album | ne | Album od pesmi |
-| artists | [Artist] | da | V pesniki v pesmi |
+| artists | [Artist] | da | pesniki v pesmi |
 | primaryArtistId | Int | ne | glavni pesnik pesmi |
 
 
@@ -540,8 +544,8 @@ Aplikacija ne uporablja zunanjih spletnih API-jev,ker so vsi podatki lokalni,zat
 | API | Dovoljenje | Za kaj |
 |---|---|---|
 | LocalAuthentication | NSFaceIDUsageDescription | Prijava s FaceID(US-03) |
-| AVFoundation(AvPlayer,AVAudioSession) | Brez posebnega dovoljenja | Predvajanje zvoka,predvajanje v ozadju,izhod prek bluetooth slušalk(US-05,US-10) |
-| MediaPlayer(MPRemoteCommandCenter,MPNowPlayingInfoCenter) | Brez dovoljenja | Nadzor predvajanja na zaklepaju in in slušalk,prikaz naslova in časa na zaklepaju(US-10) |
+| AVFoundation(AVPlayer,AVAudioSession) | Brez posebnega dovoljenja | Predvajanje zvoka,predvajanje v ozadju,izhod prek bluetooth slušalk(US-05,US-10) |
+| MediaPlayer(MPRemoteCommandCenter,MPNowPlayingInfoCenter) | Brez dovoljenja | Nadzor predvajanja na zaklepaju in iz slušalk,prikaz naslova in časa na zaklepaju(US-10) |
 
 
 **Napake:** ker aplikacija ne komunicira z omrežjem, napak 4xx/5xx ni.Napake API-jev naprave so obdelane v scenarijih zgodb:zavrnjeno ali neuspešno FaceID pri US-03,manjkajoča zvočna datoteka pri US-05

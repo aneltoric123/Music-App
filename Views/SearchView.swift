@@ -27,6 +27,7 @@ struct SearchView: View {
             authManager.likedSongsPlaylist!
         
     }
+    var songs:[Song]
     var likedSongs:[Song] {likedSongsPlaylist.songs}
     @State private var searchResultsSong: [Song] = []
     @State private var searchResultsArtist: [Artist] = []
@@ -164,50 +165,51 @@ struct SearchView: View {
                     if isSearching {
                         ScrollView{
                             Section {
-                                
-                                ForEach(searchResultsArtist){
-                                    artist in
-                                    
-                                    NavigationLink(destination: NewArtist(artist: artist)
-                                        .onAppear {
-                                            performSearchArtist(artist: artist)
-                                        }.onTapGesture{
-                                            isFocused = false
-                                            isSearching = false
-                                            searchTask?.cancel()
-                                            
-                                
-                                            searchTask = nil
-                                        }
-                                    ) {
-                                        ArtistSearchView(artist: artist)
-                                    }.contentShape(Rectangle())
-                                        .navigationLinkIndicatorVisibility(.hidden)
-                                    
-                                    
-                                }
-                                
-                                
-                                ForEach(searchResultsAlbum){
-                                    album in
-                                    
-                                    NavigationLink(destination: AlbumView(album: album, isSearch: true)
-                                        .onAppear {
-                                            performSearchAlbum(album:album)
-                                        }.onTapGesture{
-                                          
-                                            isFocused = false
-                                            isSearching = false
-                                            searchTask?.cancel()
-                                
-                                            searchTask = nil
-                                        }
-                                    ) {
-                                        AlbumSearchView(album: album)
-                                    }.contentShape(Rectangle())
-                                        .navigationLinkIndicatorVisibility(.hidden)
+                                if(authManager.currentUser?.plan == "Tier 3"){
+                                    ForEach(searchResultsArtist){
+                                        artist in
+                                        
+                                        NavigationLink(destination: NewArtist(artist: artist)
+                                            .onAppear {
+                                                performSearchArtist(artist: artist)
+                                            }.onTapGesture{
+                                                isFocused = false
+                                                isSearching = false
+                                                searchTask?.cancel()
+                                                
+                                                
+                                                searchTask = nil
+                                            }
+                                        ) {
+                                            ArtistSearchView(artist: artist)
+                                        }.contentShape(Rectangle())
+                                            .navigationLinkIndicatorVisibility(.hidden)
+                                        
+                                        
+                                    }
                                     
                                     
+                                    ForEach(searchResultsAlbum){
+                                        album in
+                                        
+                                        NavigationLink(destination: AlbumView(album: album, isSearch: true)
+                                            .onAppear {
+                                                performSearchAlbum(album:album)
+                                            }.onTapGesture{
+                                                
+                                                isFocused = false
+                                                isSearching = false
+                                                searchTask?.cancel()
+                                                
+                                                searchTask = nil
+                                            }
+                                        ) {
+                                            AlbumSearchView(album: album)
+                                        }.contentShape(Rectangle())
+                                            .navigationLinkIndicatorVisibility(.hidden)
+                                        
+                                        
+                                    }
                                 }
                                 ForEach(searchResultsSong) { song in
                                     Button {
@@ -229,26 +231,28 @@ struct SearchView: View {
                                     
                                     
                                 }
-                                ForEach(searchResultsSongAlbum) { song in
-                                    Button {
-                                        audioPlayer.playSong(song, from: audioPlayer.playlist,isOnlySong: true)
-                                        isFocused = false
-                                        isSearching = false
-                                        searchTask?.cancel()
-                                        searchTask = nil
-                                    } label: {
-                                        SongSearchView(onLike: {
-                                            toastMessage  = (!(likedSongs.contains(song))) ? "Removed from Liked Songs" : "Added to Liked Songs"
-                                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                            showToast = true
-                                            
-                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                                                showToast = false
-                                            }
-                                        }, song: song, likedSongsPlaylist: likedSongsPlaylist)
-                                    }.contentShape(Rectangle())
-                                    
-                                    
+                                if(authManager.currentUser?.plan == "Tier 3"){
+                                    ForEach(searchResultsSongAlbum) { song in
+                                        Button {
+                                            audioPlayer.playSong(song, from: audioPlayer.playlist,isOnlySong: true)
+                                            isFocused = false
+                                            isSearching = false
+                                            searchTask?.cancel()
+                                            searchTask = nil
+                                        } label: {
+                                            SongSearchView(onLike: {
+                                                toastMessage  = (!(likedSongs.contains(song))) ? "Removed from Liked Songs" : "Added to Liked Songs"
+                                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                                showToast = true
+                                                
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                                                    showToast = false
+                                                }
+                                            }, song: song, likedSongsPlaylist: likedSongsPlaylist)
+                                        }.contentShape(Rectangle())
+                                        
+                                        
+                                    }
                                 }
                                 
                                 
@@ -444,7 +448,7 @@ struct SearchView: View {
         }
 
         isSearching = true
-
+        
         do {
             
             let matchedArtists = try context.fetch(
@@ -469,27 +473,32 @@ struct SearchView: View {
             )
             
             
-           
-          
-            let titleSongs2 = try context.fetch(
-                FetchDescriptor<Song>(
-                    predicate: #Predicate {
-                        $0.title.localizedStandardContains(trimmed)
-                    },
-                    sortBy: [SortDescriptor(\Song.title)]
-                )
-            )
             var albumSongs:[Song] = []
             var titleSongs:[Song] = []
-            for s in titleSongs2{
-                let parts = s.title.split(separator:" - ")
-                if (!parts[2].localizedStandardContains(parts[0]) && parts[2].localizedStandardContains(trimmed)){
-                    albumSongs.append(s)
-                }
-                    else{
-                    titleSongs.append(s)
+            if(authManager.currentUser?.plan == "Tier 3"){
+                let titleSongs2 = try context.fetch(
+                    FetchDescriptor<Song>(
+                        predicate: #Predicate {
+                            $0.title.localizedStandardContains(trimmed)
+                        },
+                        sortBy: [SortDescriptor(\Song.title)]
+                    )
+                )
+               
+                for s in titleSongs2{
+                    let parts = s.title.split(separator:" - ")
+                    if (!parts[2].localizedStandardContains(parts[0]) && parts[2].localizedStandardContains(trimmed)){
+                        albumSongs.append(s)
+                    }
+                        else{
+                        titleSongs.append(s)
+                    }
                 }
             }
+            else{
+                 titleSongs = songs.filter { $0.title.localizedStandardContains(trimmed) }
+            }
+            
            
     
             let artistSongMatches = matchedArtists.flatMap(\.songs)
